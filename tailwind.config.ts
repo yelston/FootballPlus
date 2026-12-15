@@ -19,7 +19,8 @@ const config = {
     },
     extend: {
       fontFamily: {
-        sans: ["var(--font-outfit)", "system-ui", "sans-serif"],
+        sans: ["var(--font-inter)", "system-ui", "sans-serif"],
+        display: ["var(--font-barlow)", "var(--font-inter)", "system-ui", "sans-serif"],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -28,8 +29,30 @@ const config = {
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         primary: {
-          DEFAULT: "#E63328",
+          // Button red: passes 4.5:1 contrast with white text
+          DEFAULT: "#C8231D",
           foreground: "hsl(var(--primary-foreground))",
+        },
+        // FootballPlus design tokens (approved 13 Dec 2026)
+        fp: {
+          red: "#E4312B", // brand areas, headers, badges
+          "red-press": "#C8231D", // buttons and links
+          "red-dark": "#B91C1C", // text links on white
+          ink: "#111111", // headings and body text
+          "ink-2": "#4B4B4B", // secondary text
+          "ink-3": "#6B6B6B", // captions
+          line: "#E5E5E5",
+          page: "#F4F4F2", // warm grey page background
+        },
+        status: {
+          present: "#15803D",
+          "present-bg": "#DCFCE7",
+          late: "#92400E",
+          "late-bg": "#FEF3C7",
+          excused: "#1E3A8A",
+          "excused-bg": "#DBEAFE",
+          absent: "#991B1B",
+          "absent-bg": "#FEE2E2",
         },
         secondary: {
           DEFAULT: "hsl(var(--secondary))",
@@ -57,9 +80,17 @@ const config = {
         },
       },
       borderRadius: {
+        card: "18px",
+        xl: "14px",
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+      },
+      minHeight: {
+        touch: "44px",
+      },
+      minWidth: {
+        touch: "44px",
       },
       keyframes: {
         "accordion-down": {
