@@ -70,7 +70,8 @@ CREATE INDEX IF NOT EXISTS sessions_date_idx ON public.sessions (session_date);
 -- it directly. Coach screens get it through a checked function in a later step.
 CREATE TABLE IF NOT EXISTS public.session_secrets (
   session_id uuid PRIMARY KEY REFERENCES public.sessions(id) ON DELETE CASCADE,
-  checkin_secret bytea NOT NULL DEFAULT gen_random_bytes(32),
+  -- 32 random bytes from core functions, so it works whichever schema pgcrypto lives in
+  checkin_secret bytea NOT NULL DEFAULT decode(replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''), 'hex'),
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
