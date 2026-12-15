@@ -58,7 +58,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               'rounded-md border px-4 py-3 text-sm shadow-sm backdrop-blur-sm',
               toast.kind === 'success' && 'border-emerald-200 bg-emerald-50 text-emerald-900',
               toast.kind === 'error' && 'border-destructive/30 bg-destructive/10 text-destructive',
-              toast.kind === 'info' && 'border-border bg-background text-foreground'
+              toast.kind === 'info' && 'border-border bg-card text-foreground'
             )}
           >
             {toast.message}
