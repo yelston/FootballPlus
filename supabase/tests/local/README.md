@@ -17,3 +17,11 @@ Expected after 019: staff roles read players and the teams log; only admins read
 admins and board read staff_timesheet; a signed-in account with no staff record (a future family
 login) reads nothing; signed-out (anon) gets "permission denied"; nobody can insert their own
 public.users row or TRUNCATE.
+
+## 020: sessions and check-in
+
+After 020 (and some legacy attendance rows), `bash supabase/tests/local/test_020.sh` checks that inserts, updates,
+date moves and deletes on the old attendance table are mirrored into session_attendance, that the reconciliation
+view is empty, that coaches and volunteers can only record check-ins for teams they're listed on, that board can
+read but not write, that a non-staff login sees nothing, and that nobody can read session_secrets directly.
+The test_020 script expects teams U14 (coach C) and U10 (volunteer V); see the seed in the PR description.
