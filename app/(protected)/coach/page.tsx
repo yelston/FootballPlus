@@ -1,4 +1,6 @@
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
+import { QrCode } from 'lucide-react'
 import { getCurrentUser, getUserAssignedTeamIds } from '@/lib/auth'
 import { createClient } from '@/lib/supabase/server'
 import { untyped } from '@/lib/checkin/db'
@@ -83,6 +85,13 @@ export default async function CoachTodayPage({ searchParams }: { searchParams: {
         </p>
       ) : (
         <>
+          <Link
+            href="/coach/qr"
+            className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-primary text-base font-semibold text-primary-foreground hover:bg-primary/90"
+          >
+            <QrCode className="h-5 w-5" /> Show check-in QR
+          </Link>
+
           {sessions.length > 0 ? (
             <ul className="space-y-3">
               {sessions.map((s) => {

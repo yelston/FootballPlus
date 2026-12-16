@@ -1,11 +1,12 @@
 /**
  * Rotating check-in codes.
  *
- * code = first 40 bits of HMAC-SHA256(secret, `${sessionId}:${step}`), written as
+ * One code for every team and session (022). It changes every interval.
+ * code = first 40 bits of HMAC-SHA256(secret, `fp:${step}`), written as
  * 8 characters from an alphabet without look-alikes (no I, O, 0, 1).
  * step = floor(unix seconds / interval). The coach's phone computes this locally,
  * so the QR keeps working without signal; the server repeats the same sum with
- * pgcrypto's hmac() when a player scans (Phase 1, family step).
+ * pgcrypto's hmac() when a player scans and picks the player's session (family step).
  */
 
 export const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
@@ -43,7 +44,7 @@ export function encodeCode(bytes: Uint8Array): string {
   return out
 }
 
-export async function checkinCode(secretHex: string, sessionId: string, step: number): Promise<string> {
+export async function checkinCode(secretHex: string, step: number): Promise<string> {
   const key = await crypto.subtle.importKey(
     'raw',
     hexToBytes(secretHex),
@@ -51,11 +52,11 @@ export async function checkinCode(secretHex: string, sessionId: string, step: nu
     false,
     ['sign']
   )
-  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${sessionId}:${step}`))
+  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`fp:${step}`))
   return encodeCode(new Uint8Array(sig))
 }
 
 /** What the QR holds: a link, so even the phone's own camera opens the app. */
-export function checkinUrl(origin: string, sessionId: string, code: string): string {
-  return `${origin}/c/${sessionId}?k=${code}`
+export function checkinUrl(origin: string, code: string): string {
+  return `${origin}/c?k=${code}`
 }
