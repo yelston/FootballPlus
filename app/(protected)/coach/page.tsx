@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { QrCode } from 'lucide-react'
+import { QrCode, Users } from 'lucide-react'
 import { getCurrentUser, getUserAssignedTeamIds } from '@/lib/auth'
 import { createClient } from '@/lib/supabase/server'
 import { untyped } from '@/lib/checkin/db'
@@ -73,6 +73,16 @@ export default async function CoachTodayPage({ searchParams }: { searchParams: {
     }
   }
 
+  let waitingFamilies = 0
+  if (teamIds.length > 0) {
+    const { count } = await db
+      .from('family_links')
+      .select('id', { count: 'exact', head: true })
+      .eq('status', 'pending')
+      .in('team_id', teamIds)
+    waitingFamilies = count || 0
+  }
+
   const now = Date.now()
 
   return (
@@ -90,6 +100,22 @@ export default async function CoachTodayPage({ searchParams }: { searchParams: {
             className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-primary text-base font-semibold text-primary-foreground hover:bg-primary/90"
           >
             <QrCode className="h-5 w-5" /> Show check-in QR
+          </Link>
+
+          <Link
+            href="/coach/families"
+            className="flex min-h-[56px] items-center justify-between gap-3 rounded-card bg-card px-4 py-3"
+          >
+            <span className="flex items-center gap-3 text-[15px] font-semibold text-fp-ink">
+              <Users className="h-5 w-5 text-fp-ink-2" /> Families and team codes
+            </span>
+            {waitingFamilies > 0 ? (
+              <span className="rounded-full bg-fp-red-press px-2.5 py-1 text-xs font-bold text-white">
+                {waitingFamilies} waiting
+              </span>
+            ) : (
+              <span className="text-sm text-fp-ink-3">None waiting</span>
+            )}
           </Link>
 
           {sessions.length > 0 ? (
