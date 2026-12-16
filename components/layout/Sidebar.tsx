@@ -21,6 +21,7 @@ import {
   BookOpen,
   ClipboardList,
   ScrollText,
+  QrCode,
   type LucideIcon,
 } from 'lucide-react'
 import { useSidebar } from './SidebarContext'
@@ -46,6 +47,7 @@ const navigationGroups: NavigationGroup[] = [
   {
     label: 'Main',
     items: [
+      { name: 'Check-in', href: '/coach', icon: QrCode },
       { name: 'Dashboard', href: '/', icon: LayoutDashboard },
       { name: 'Players', href: '/players', icon: UserCircle },
       { name: 'Attendance', href: '/attendance', icon: Calendar },
