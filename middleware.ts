@@ -77,13 +77,19 @@ export async function middleware(request: NextRequest) {
 
   // Protect routes that require authentication
   if (!isAuthenticated && !isPublicPath) {
-    return NextResponse.redirect(new URL('/login', request.url))
+    const loginUrl = new URL('/login', request.url)
+    // Family links (a scanned QR, joining a team) come back here after signing in.
+    if (path === '/c' || path.startsWith('/c/') || path.startsWith('/join') || path.startsWith('/family') || path.startsWith('/scan')) {
+      loginUrl.searchParams.set('next', path + request.nextUrl.search)
+    }
+    return NextResponse.redirect(loginUrl)
   }
 
   // Only redirect authenticated users away from login/signup if we're confident
   // Don't redirect if there's any auth error or if invalid_session param is present (to prevent loops)
   if (isAuthenticated && !hasInvalidSessionParam && (path.startsWith('/login') || path.startsWith('/signup'))) {
-    return NextResponse.redirect(new URL('/', request.url))
+    const next = searchParams.get('next')
+    return NextResponse.redirect(new URL(next && next.startsWith('/') && !next.startsWith('//') ? next : '/', request.url))
   }
 
   return response

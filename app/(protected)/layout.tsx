@@ -3,6 +3,7 @@ import { SidebarProvider, SidebarTrigger, SidebarAwareMain } from '@/components/
 import { ToastProvider } from '@/components/ui/toast'
 import { getCurrentUser } from '@/lib/auth'
 import { redirect } from 'next/navigation'
+import { createClient } from '@/lib/supabase/server'
 
 export default async function ProtectedLayout({
   children,
@@ -15,7 +16,11 @@ export default async function ProtectedLayout({
   // If user is null here, it means auth user exists but no user record in DB
   // Redirect with a flag to break potential redirect loops
   if (!user) {
-    redirect('/login?invalid_session=1')
+    // Signed in but not staff: a family login. Send them to the family app.
+    const {
+      data: { user: authUser },
+    } = await createClient().auth.getUser()
+    redirect(authUser ? '/family' : '/login?invalid_session=1')
   }
 
   return (

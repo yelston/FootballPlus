@@ -1,0 +1,82 @@
+import Link from 'next/link'
+import { redirect } from 'next/navigation'
+import { QrCode, Plus } from 'lucide-react'
+import { getFamily, playerName } from '@/lib/family'
+import { StatusChip } from '@/components/fp'
+
+export default async function FamilyHomePage() {
+  const { players, links, isStaff } = await getFamily()
+
+  if (links.length === 0) redirect(isStaff ? '/' : '/join')
+
+  const waiting = links.filter((l) => l.status !== 'confirmed')
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="font-display text-4xl text-fp-ink">Hi there</h1>
+        <p className="mt-1 text-[15px] text-fp-ink-2">Scan the QR on your coach&apos;s phone when you arrive.</p>
+      </div>
+
+      {players.length > 0 && (
+        <Link
+          href="/scan"
+          className="flex h-16 w-full items-center justify-center gap-3 rounded-card bg-fp-red-press text-lg font-bold text-white shadow-sm active:bg-fp-red-dark"
+        >
+          <QrCode className="h-6 w-6" /> Scan to check in
+        </Link>
+      )}
+
+      {players.length > 0 && (
+        <section>
+          <h2 className="mb-2 px-1 text-xs font-semibold uppercase tracking-wide text-fp-ink-3">Players</h2>
+          <ul className="divide-y divide-fp-line overflow-hidden rounded-card bg-card">
+            {players.map((p) => (
+              <li key={p.player_id} className="flex min-h-[64px] items-center justify-between gap-3 px-4 py-3">
+                <div className="min-w-0">
+                  <p className="truncate text-[15px] font-semibold text-fp-ink">
+                    {playerName(p)} {p.last_name}
+                  </p>
+                  <p className="truncate text-sm text-fp-ink-2">{p.team_names.join(' · ') || 'No team yet'}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {waiting.length > 0 && (
+        <section>
+          <h2 className="mb-2 px-1 text-xs font-semibold uppercase tracking-wide text-fp-ink-3">Waiting for the coach</h2>
+          <ul className="divide-y divide-fp-line overflow-hidden rounded-card bg-card">
+            {waiting.map((l) => (
+              <li key={l.link_id} className="flex min-h-[64px] items-center justify-between gap-3 px-4 py-3">
+                <div className="min-w-0">
+                  <p className="truncate text-[15px] font-semibold text-fp-ink">
+                    {l.child_first_name} {l.child_last_name}
+                  </p>
+                  <p className="truncate text-sm text-fp-ink-2">{l.team_name}</p>
+                </div>
+                {l.status === 'pending' ? (
+                  <StatusChip status="pending" label="Waiting" />
+                ) : (
+                  <StatusChip status="absent" label="Not confirmed" />
+                )}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 px-1 text-sm text-fp-ink-3">
+            Your coach checks each child before they can check in. If it says not confirmed, have a word with your coach.
+          </p>
+        </section>
+      )}
+
+      <Link
+        href="/join"
+        className="flex h-12 items-center justify-center gap-2 rounded-xl border border-fp-line bg-card text-sm font-semibold text-fp-ink"
+      >
+        <Plus className="h-4 w-4" /> Add another child or team
+      </Link>
+    </div>
+  )
+}

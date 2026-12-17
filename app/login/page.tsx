@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card'
 import type { Database } from '@/types/database'
+import { GoogleButton } from '@/components/auth/GoogleButton'
 
 type UserRow = Database['public']['Tables']['users']['Row']
 
@@ -86,34 +87,23 @@ export default function LoginPage() {
       return
     }
 
-    // Check if user record exists in database
-    const { data: userRecord, error: userError } = await supabase
+    // Staff have a users row; anyone else is a family login.
+    const { data: userRecord } = (await supabase
       .from('users')
-      .select('id, name, email, role')
+      .select('id')
       .eq('id', authData.user.id)
-      .single() as { data: Pick<UserRow, 'id' | 'name' | 'email' | 'role'> | null, error: any }
+      .maybeSingle()) as { data: Pick<UserRow, 'id'> | null }
 
-    if (userError) {
-      // User exists in auth but not in users table or RLS blocking access
-      console.error('User record error:', userError)
-      await supabase.auth.signOut()
-      setError(
-        `Your account is not properly set up. Error: ${userError.message}. Please contact your administrator or verify the user record exists in the database.`
-      )
-      setLoading(false)
-      return
-    }
+    const next = new URLSearchParams(window.location.search).get('next')
+    const safeNext = next && next.startsWith('/') && !next.startsWith('//') ? next : null
 
     if (!userRecord) {
-      // User exists in auth but not in users table
-      await supabase.auth.signOut()
-      setError('Your account is not properly set up. Please contact your administrator.')
-      setLoading(false)
+      router.push(safeNext || '/family')
+      router.refresh()
       return
     }
 
-    // Success - redirect to dashboard
-    router.push('/')
+    router.push(safeNext || '/')
     router.refresh()
   }
 
@@ -174,11 +164,16 @@ export default function LoginPage() {
               </Link>
             </div>
           </form>
+          <div className="my-4 flex items-center gap-3 text-xs text-muted-foreground">
+            <span className="h-px flex-1 bg-border" /> or <span className="h-px flex-1 bg-border" />
+          </div>
+          <GoogleButton />
           <div className="mt-4 text-center text-sm text-muted-foreground">
-            Don&apos;t have an account?{' '}
-            <Link href="/signup" className="text-primary hover:underline">
-              Contact your administrator
+            New family?{' '}
+            <Link href="/signup" className="font-semibold text-primary hover:underline">
+              Create an account with your team code
             </Link>
+            <p className="mt-1 text-xs">Staff accounts are set up by an administrator.</p>
           </div>
         </CardContent>
       </Card>
