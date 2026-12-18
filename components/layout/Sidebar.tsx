@@ -50,10 +50,6 @@ const navigationGroups: NavigationGroup[] = [
       { name: 'Check-in', href: '/coach', icon: QrCode },
       { name: 'Dashboard', href: '/', icon: LayoutDashboard },
       { name: 'Players', href: '/players', icon: UserCircle },
-      { name: 'Attendance', href: '/attendance', icon: Calendar },
-      { name: 'Teams Log', href: '/teams-log', icon: ClipboardList, roles: ['admin', 'coach', 'staff'] },
-      { name: 'Funding Register', href: '/funding-register', icon: ScrollText, roles: ['admin', 'board'] },
-      { name: 'Coaching', href: '/coaching', icon: BookOpen },
     ],
   },
   {
@@ -65,7 +61,6 @@ const navigationGroups: NavigationGroup[] = [
   {
     label: 'People & Operations',
     items: [
-      { name: 'Staff', href: '/staff', icon: Briefcase, roles: ['admin', 'board'] },
       { name: 'FP Team', href: '/fp-team', icon: ShieldCheck, roles: ['admin'] },
     ],
   },
@@ -73,8 +68,19 @@ const navigationGroups: NavigationGroup[] = [
     label: 'Setup',
     items: [
       { name: 'Teams', href: '/teams', icon: UsersRound },
-      { name: 'Positions', href: '/positions', icon: LayoutList },
-      { name: 'Houses', href: '/house', icon: Home },
+    ],
+  },
+  {
+    // Old tools, kept read-only for reference (plan, 14 Dec). Admin-only, at the bottom.
+    label: 'Legacy (read-only)',
+    items: [
+      { name: 'Attendance', href: '/legacy/attendance', icon: Calendar, roles: ['admin'] },
+      { name: 'Teams Log', href: '/legacy/teams-log', icon: ClipboardList, roles: ['admin'] },
+      { name: 'Funding Register', href: '/legacy/funding-register', icon: ScrollText, roles: ['admin'] },
+      { name: 'Coaching', href: '/legacy/coaching', icon: BookOpen, roles: ['admin'] },
+      { name: 'Staff Costing', href: '/legacy/staff', icon: Briefcase, roles: ['admin'] },
+      { name: 'Positions', href: '/legacy/positions', icon: LayoutList, roles: ['admin'] },
+      { name: 'Houses', href: '/legacy/house', icon: Home, roles: ['admin'] },
     ],
   },
 ]

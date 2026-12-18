@@ -11,7 +11,7 @@ export default async function CoachingPage() {
   const user = await getCurrentUser()
   if (!user) redirect('/login')
 
-  const canEdit = user.role === 'admin'
+  const canEdit = false
 
   const supabase = createClient()
   const [{ data: documents }, { data: users }] = await Promise.all([

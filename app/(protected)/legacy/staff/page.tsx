@@ -9,7 +9,7 @@ type StaffCostingRow = Database['public']['Tables']['staff_costing']['Row']
 
 export default async function StaffPage() {
   const user = await requireRole(['admin', 'board'])
-  const canEdit = user.role === 'admin'
+  const canEdit = false
 
   const supabase = createClient()
 
