@@ -1,19 +1,22 @@
 import type { Metadata } from "next"
-import { Barlow_Condensed, Inter } from "next/font/google"
+import localFont from "next/font/local"
 import "./globals.css"
 
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+// Fonts are bundled (app/fonts, SIL Open Font License) so builds don't depend on
+// reaching Google Fonts; a failed fetch there broke a Vercel build on 18 Dec.
+const inter = localFont({
+  src: "./fonts/inter-latin-wght-normal.woff2",
+  weight: "100 900",
   variable: "--font-inter",
   display: "swap",
 })
 
 // Display face for headings: used italic, 700/800, upper case
-const barlow = Barlow_Condensed({
-  subsets: ["latin"],
-  weight: ["700", "800"],
-  style: ["italic"],
+const barlow = localFont({
+  src: [
+    { path: "./fonts/barlow-condensed-latin-700-italic.woff2", weight: "700", style: "italic" },
+    { path: "./fonts/barlow-condensed-latin-800-italic.woff2", weight: "800", style: "italic" },
+  ],
   variable: "--font-barlow",
   display: "swap",
 })

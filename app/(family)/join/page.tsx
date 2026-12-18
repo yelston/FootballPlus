@@ -1,6 +1,15 @@
+import { redirect } from 'next/navigation'
 import { JoinTeamForm } from '@/components/family/JoinTeamForm'
+import { getParentMode } from '@/lib/family'
 
-export default function JoinPage({ searchParams }: { searchParams: { code?: string } }) {
+export default async function JoinPage({ searchParams }: { searchParams: { code?: string } }) {
+  // Adding a child is a Parent mode action once the family has a PIN.
+  const parent = await getParentMode()
+  if (!parent.unlocked) {
+    const back = searchParams.code ? `/join?code=${searchParams.code}` : '/join'
+    redirect(`/family/parent?next=${encodeURIComponent(back)}`)
+  }
+
   return (
     <div className="space-y-6">
       <div>

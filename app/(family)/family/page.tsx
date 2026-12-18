@@ -1,11 +1,11 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { QrCode, Plus } from 'lucide-react'
-import { getFamily, playerName } from '@/lib/family'
+import { QrCode, Plus, Lock, ChevronRight } from 'lucide-react'
+import { getFamily, getParentMode, playerName } from '@/lib/family'
 import { StatusChip } from '@/components/fp'
 
 export default async function FamilyHomePage() {
-  const { players, links, isStaff } = await getFamily()
+  const [{ players, links, isStaff }, parent] = await Promise.all([getFamily(), getParentMode()])
 
   if (links.length === 0) redirect(isStaff ? '/' : '/join')
 
@@ -70,6 +70,25 @@ export default async function FamilyHomePage() {
           </p>
         </section>
       )}
+
+      {!parent.has_pin && (
+        <Link href="/family/parent" className="block rounded-card bg-status-late-bg p-4">
+          <p className="text-[15px] font-bold text-status-late">Set a parent PIN</p>
+          <p className="mt-1 text-sm text-fp-ink-2">
+            So children using this login can&apos;t add or change things. Takes 10 seconds.
+          </p>
+        </Link>
+      )}
+
+      <Link
+        href="/family/parent"
+        className="flex min-h-[56px] items-center justify-between gap-3 rounded-card bg-card px-4 py-3"
+      >
+        <span className="flex items-center gap-3 text-[15px] font-semibold text-fp-ink">
+          <Lock className="h-5 w-5 text-fp-ink-2" /> Parent mode
+        </span>
+        <ChevronRight className="h-5 w-5 text-fp-ink-3" />
+      </Link>
 
       <Link
         href="/join"

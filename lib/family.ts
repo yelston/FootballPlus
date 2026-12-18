@@ -45,3 +45,17 @@ export async function getFamily() {
 export function playerName(p: Pick<FamilyPlayer, 'first_name' | 'preferred_name'>) {
   return p.preferred_name || p.first_name
 }
+
+export interface ParentModeStatus {
+  has_pin: boolean
+  unlocked: boolean
+  locked_until: string | null
+  pin_length: 4 | 6 | null
+}
+
+/** No family row yet (brand-new sign-up) counts as unlocked with no PIN. */
+export async function getParentMode(): Promise<ParentModeStatus> {
+  const { data } = await untyped(createClient()).rpc('parent_mode_status')
+  const row = (Array.isArray(data) ? data[0] : data) as ParentModeStatus | undefined
+  return row ?? { has_pin: false, unlocked: true, locked_until: null, pin_length: null }
+}
