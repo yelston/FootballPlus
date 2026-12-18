@@ -85,7 +85,7 @@ export default async function AttendancePage() {
       <AttendanceView
         teams={teams}
         players={players}
-        canEdit={user.role === 'admin' || user.role === 'coach' || user.role === 'staff'}
+        canEdit={false}
         allowedTeamIds={isUnrestricted ? null : teams.map((t) => t.id)}
       />
     </div>

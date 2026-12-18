@@ -43,7 +43,7 @@ export default async function FundingRegisterPage() {
   return (
     <FundingRegisterList
       initialEntries={entries}
-      canEdit={user.role === 'admin'}
+      canEdit={false}
     />
   )
 }

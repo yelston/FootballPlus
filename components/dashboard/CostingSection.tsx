@@ -62,7 +62,7 @@ export function CostingSection({ costingData }: CostingSectionProps) {
             </div>
             <p className="mt-2 text-xs text-muted-foreground">
               Manage entries in the{' '}
-              <a href="/staff" className="underline underline-offset-2 hover:text-foreground">
+              <a href="/legacy/staff" className="underline underline-offset-2 hover:text-foreground">
                 Staff section
               </a>
             </p>

@@ -42,7 +42,7 @@ export default async function TeamsLogPage() {
     <TeamsLogList
       initialLogs={logs}
       teams={(teams ?? []) as { id: string; name: string }[]}
-      canEdit={true}
+      canEdit={false}
     />
   )
 }

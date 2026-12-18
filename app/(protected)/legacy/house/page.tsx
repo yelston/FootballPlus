@@ -37,7 +37,7 @@ export default async function HousePage() {
 
       <HouseList
         initialHouses={houses}
-        canEdit={user.role === 'admin'}
+        canEdit={false}
       />
     </div>
   )
