@@ -1,5 +1,6 @@
 'use client'
 
+import Image from 'next/image'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import QRCode from 'qrcode'
 import { createClient } from '@/lib/supabase/client'
@@ -96,6 +97,12 @@ export function QrPanel({ footer }: { footer?: string }) {
 
   return (
     <div className="rounded-card bg-card p-5 text-center">
+      <div className="mb-4 flex items-center justify-center gap-3">
+        <Image src="/images/logo/FP Logo.png" alt="Football Plus" width={56} height={40} className="h-10 w-auto" priority />
+        <p className="text-left font-display text-xl leading-tight text-fp-ink" suppressHydrationWarning>
+          {todayLabel()}
+        </p>
+      </div>
       <div className="mx-auto aspect-square w-full max-w-[320px] rounded-2xl bg-white p-2">
         {qr ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -111,4 +118,14 @@ export function QrPanel({ footer }: { footer?: string }) {
       {footer && <p className="mt-3 text-sm font-semibold text-fp-ink">{footer}</p>}
     </div>
   )
+}
+
+// e.g. "Friday, 18 Dec" in Singapore time, whatever the device's zone.
+function todayLabel() {
+  return new Intl.DateTimeFormat('en-SG', {
+    timeZone: 'Asia/Singapore',
+    weekday: 'long',
+    day: 'numeric',
+    month: 'short',
+  }).format(new Date())
 }
