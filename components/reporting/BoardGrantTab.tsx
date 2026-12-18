@@ -172,7 +172,7 @@ export function BoardGrantTab({ fundingEntries, staffTimesheetRows, computedActu
   return (
     <div className="space-y-6">
       {/* ── PORTFOLIO SNAPSHOT ───────────────────────────────────────────── */}
-      <div className="overflow-hidden rounded-lg border border-gray-200">
+      <div className="overflow-hidden rounded-card bg-card">
         <div className="bg-[#1e3a5f] px-4 py-2">
           <h2 className="text-base font-semibold uppercase tracking-wide text-white">Portfolio Snapshot</h2>
         </div>
@@ -208,7 +208,7 @@ export function BoardGrantTab({ fundingEntries, staffTimesheetRows, computedActu
       </div>
 
       {/* ── PROGRAMME SUMMARY TABLE ──────────────────────────────────────── */}
-      <div className="overflow-hidden rounded-lg border border-gray-200">
+      <div className="overflow-hidden rounded-card bg-card">
         <div className="bg-[#1e3a5f] px-4 py-2">
           <h2 className="text-base font-semibold uppercase tracking-wide text-white">
             Programme Summary for Board Review

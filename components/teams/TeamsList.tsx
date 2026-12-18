@@ -426,7 +426,7 @@ export function TeamsList({ initialTeams, users, canEdit, canDelete }: TeamsList
       </div>
 
       {filteredTeams.length === 0 ? (
-        <div className="rounded-lg border p-8 text-center">
+        <div className="rounded-card bg-card p-8 text-center">
           <p className="text-muted-foreground">
             {searchQuery
               ? 'No teams found matching your search.'
@@ -437,7 +437,7 @@ export function TeamsList({ initialTeams, users, canEdit, canDelete }: TeamsList
         <>
           <div className="space-y-3 md:hidden">
             {filteredTeams.map((team) => (
-              <div key={team.id} className="rounded-md border p-4">
+              <div key={team.id} className="rounded-card bg-card p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <Link href={`/teams/${team.id}`} className="font-semibold hover:underline">
@@ -496,7 +496,7 @@ export function TeamsList({ initialTeams, users, canEdit, canDelete }: TeamsList
               </div>
             ))}
           </div>
-          <div className="hidden md:block rounded-md border overflow-x-auto">
+          <div className="hidden md:block overflow-x-auto rounded-card bg-card px-2">
             <Table>
               <TableHeader>
                 <TableRow>

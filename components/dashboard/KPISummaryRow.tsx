@@ -45,10 +45,10 @@ export function KPISummaryRow({
       <Card>
         <CardContent className="p-5">
           <div className="flex items-center justify-between">
-            <p className="text-sm text-muted-foreground">Total Players</p>
+            <p className="text-[13px] text-fp-ink-2">Total Players</p>
             <Users className="h-4 w-4 text-muted-foreground" />
           </div>
-          <p className="mt-2 text-3xl font-bold">{playerStats.total}</p>
+          <p className="mt-2 font-display text-[40px] text-fp-ink">{playerStats.total}</p>
           {unavailable > 0 && (
             <div className="mt-1 flex items-center gap-1">
               <Badge variant="destructive" className="text-xs">
@@ -63,17 +63,17 @@ export function KPISummaryRow({
       <Card>
         <CardContent className="p-5">
           <div className="flex items-center justify-between">
-            <p className="text-sm text-muted-foreground">Attendance Coverage</p>
+            <p className="text-[13px] text-fp-ink-2">Attendance Coverage</p>
             <CalendarCheck className="h-4 w-4 text-muted-foreground" />
           </div>
           {isFuture ? (
             <>
-              <p className="mt-2 text-3xl font-bold text-muted-foreground">—</p>
+              <p className="mt-2 font-display text-[40px] text-fp-ink-3">—</p>
               <p className="mt-1 text-xs text-muted-foreground">Future period</p>
             </>
           ) : (
             <>
-              <p className="mt-2 text-3xl font-bold">{attendanceData.attendanceRate}%</p>
+              <p className="mt-2 font-display text-[40px] text-fp-ink">{attendanceData.attendanceRate}%</p>
               <p className="mt-1 text-xs text-muted-foreground">
                 of players attended this period
               </p>
@@ -87,16 +87,16 @@ export function KPISummaryRow({
         <Card>
           <CardContent className="p-5">
             <div className="flex items-center justify-between">
-              <p className="text-sm text-muted-foreground">Staff Hours</p>
+              <p className="text-[13px] text-fp-ink-2">Staff Hours</p>
               <Clock className="h-4 w-4 text-muted-foreground" />
             </div>
             {isFuture ? (
               <>
-                <p className="mt-2 text-3xl font-bold text-muted-foreground">—</p>
+                <p className="mt-2 font-display text-[40px] text-fp-ink-3">—</p>
                 <p className="mt-1 text-xs text-muted-foreground">Future period</p>
               </>
             ) : (
-              <p className="mt-2 text-3xl font-bold">
+              <p className="mt-2 font-display text-[40px] text-fp-ink">
                 {(staffData?.totalHours ?? 0).toFixed(1)}
                 <span className="ml-1 text-lg font-normal text-muted-foreground">hrs</span>
               </p>
@@ -110,16 +110,16 @@ export function KPISummaryRow({
         <Card>
           <CardContent className="p-5">
             <div className="flex items-center justify-between">
-              <p className="text-sm text-muted-foreground">Labour Cost</p>
+              <p className="text-[13px] text-fp-ink-2">Labour Cost</p>
               <DollarSign className="h-4 w-4 text-muted-foreground" />
             </div>
             {isFuture ? (
               <>
-                <p className="mt-2 text-3xl font-bold text-muted-foreground">—</p>
+                <p className="mt-2 font-display text-[40px] text-fp-ink-3">—</p>
                 <p className="mt-1 text-xs text-muted-foreground">Future period</p>
               </>
             ) : (
-              <p className="mt-2 text-3xl font-bold">
+              <p className="mt-2 font-display text-[40px] text-fp-ink">
                 {formatCurrency(staffData?.totalCost ?? 0)}
               </p>
             )}

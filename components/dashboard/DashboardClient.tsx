@@ -18,12 +18,13 @@ import { CostingSection } from './CostingSection'
 import type { DashboardUser, DashboardInitialData, AttendanceData, StaffData } from './types'
 
 interface DashboardClientProps {
+  todaySessions?: React.ReactNode
   user: DashboardUser
   initialData: DashboardInitialData
   defaultPreset: DashboardPreset
 }
 
-export function DashboardClient({ user, initialData, defaultPreset }: DashboardClientProps) {
+export function DashboardClient({ user, initialData, defaultPreset, todaySessions }: DashboardClientProps) {
   const [preset, setPreset] = useState<DashboardPreset>(defaultPreset)
   const [loading, setLoading] = useState(false)
   const [attendanceData, setAttendanceData] = useState<AttendanceData>(initialData.attendanceData)
@@ -60,7 +61,7 @@ export function DashboardClient({ user, initialData, defaultPreset }: DashboardC
 
   return (
     <div className="space-y-6">
-      <div className="sticky top-0 z-10 -mx-4 -mt-2 bg-background/95 px-4 pt-2 pb-4 backdrop-blur-sm lg:-mx-8 lg:-mt-8 lg:px-8 lg:pt-8 border-b border-border/40">
+      <div>
         <DashboardHeader
           userName={user.name}
           preset={preset}
@@ -68,6 +69,8 @@ export function DashboardClient({ user, initialData, defaultPreset }: DashboardC
           loading={loading}
         />
       </div>
+
+      {todaySessions}
 
       <KPISummaryRow
         playerStats={initialData.playerStats}

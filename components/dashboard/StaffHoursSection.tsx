@@ -108,7 +108,7 @@ export function StaffHoursSection({ staffData, dateRange, loading }: StaffHoursS
                 <p className="mb-2 text-xs font-medium text-muted-foreground uppercase tracking-wide">
                   Programme Summary
                 </p>
-                <div className="overflow-hidden rounded-md border">
+                <div className="overflow-hidden rounded-xl border border-[#EDEDED]">
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b bg-muted/50">
@@ -135,7 +135,7 @@ export function StaffHoursSection({ staffData, dateRange, loading }: StaffHoursS
                 <p className="mb-2 text-xs font-medium text-muted-foreground uppercase tracking-wide">
                   Activity Mix
                 </p>
-                <div className="overflow-hidden rounded-md border">
+                <div className="overflow-hidden rounded-xl border border-[#EDEDED]">
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b bg-muted/50">

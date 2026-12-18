@@ -48,7 +48,7 @@ export default async function TeamsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold">Teams</h1>
+        <h1 className="font-display text-4xl text-fp-ink md:text-[44px]">Teams</h1>
         <p className="text-muted-foreground">
           Manage teams and assign coaches and volunteers
         </p>

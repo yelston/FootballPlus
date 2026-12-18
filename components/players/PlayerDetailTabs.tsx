@@ -15,8 +15,8 @@ import type { PlayerDetailViewModel } from '@/types/player'
 
 function StatRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center justify-between gap-3 border-b py-2 last:border-b-0">
-      <span className="text-sm text-muted-foreground">{label}</span>
+    <div className="flex items-center justify-between gap-3 border-b border-[#EDEDED] py-2.5 last:border-b-0">
+      <span className="text-sm text-fp-ink-3">{label}</span>
       <span className="text-sm font-medium text-right">{value}</span>
     </div>
   )
@@ -166,11 +166,20 @@ export function PlayerDetailTabs({ viewModel, age, canViewSensitive, canEdit, st
 
   return (
     <Tabs value={activeTab} onValueChange={handleTabChange}>
-      <div className="sticky top-0 z-20 bg-background pb-2">
-        <div className="flex items-center gap-2 rounded-lg bg-card px-3 py-2">
+      <div className="mb-3">
+        <p className="text-sm text-fp-ink-2">
+          Age {age}
+          {viewModel.teams.length > 0 && ` · ${viewModel.teams.map((t) => t.name).join(', ')}`}
+        </p>
+        <h1 className="font-display text-4xl text-fp-ink md:text-[44px]">
+          {viewModel.preferredName || viewModel.firstName} {viewModel.lastName}
+        </h1>
+      </div>
+      <div className="sticky top-14 z-20 bg-fp-page pb-2 lg:top-0">
+        <div className="flex items-center gap-2 rounded-card bg-card px-3 py-2">
           {start}
           <div className="flex-1 min-w-0 overflow-x-auto">
-          <TabsList className="flex h-auto w-max gap-1 rounded-lg bg-muted p-1">
+          <TabsList className="flex h-auto w-max gap-1 rounded-full bg-fp-page p-1">
           <TabsTrigger value="profile">Profile</TabsTrigger>
           <TabsTrigger value="basic-info">Basic Info</TabsTrigger>
           <TabsTrigger value="technical">Technical</TabsTrigger>

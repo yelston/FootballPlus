@@ -34,7 +34,7 @@ export function CostingSection({ costingData }: CostingSectionProps) {
         {costingData.byStaff.length > 0 ? (
           <div>
             <p className="mb-2 text-xs font-medium text-muted-foreground uppercase tracking-wide">By Staff Member</p>
-            <div className="overflow-hidden rounded-md border">
+            <div className="overflow-hidden rounded-xl border border-[#EDEDED]">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b bg-muted/50">

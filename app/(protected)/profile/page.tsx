@@ -14,7 +14,7 @@ export default async function ProfilePage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold">My Profile</h1>
+        <h1 className="font-display text-4xl text-fp-ink md:text-[44px]">My Profile</h1>
         <p className="text-muted-foreground">
           Manage your profile information
         </p>

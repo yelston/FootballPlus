@@ -332,7 +332,7 @@ export function UsersList({ initialUsers }: UsersListProps) {
       </div>
 
       {filteredUsers.length === 0 ? (
-        <div className="rounded-lg border p-6 text-center sm:p-8">
+        <div className="rounded-card bg-card p-6 text-center sm:p-8">
           <p className="text-sm text-muted-foreground sm:text-base">
             {searchQuery ? 'No users found matching your search.' : 'No users yet.'}
           </p>
@@ -403,7 +403,7 @@ export function UsersList({ initialUsers }: UsersListProps) {
           </div>
 
           {/* Desktop: table */}
-          <div className="hidden md:block overflow-x-auto rounded-md border">
+          <div className="hidden md:block overflow-x-auto rounded-card bg-card px-2">
             <Table>
               <TableHeader>
                 <TableRow>

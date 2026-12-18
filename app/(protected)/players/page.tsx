@@ -62,7 +62,7 @@ export default async function PlayersPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold">Players</h1>
+        <h1 className="font-display text-4xl text-fp-ink md:text-[44px]">Players</h1>
         <p className="text-muted-foreground">
           Manage player profiles and information
         </p>

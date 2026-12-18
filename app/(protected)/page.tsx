@@ -1,4 +1,5 @@
-import { getCurrentUser } from '@/lib/auth'
+import { getCurrentUser, getUserAssignedTeamIds } from '@/lib/auth'
+import { TodaySessions } from '@/components/dashboard/TodaySessions'
 import { createClient } from '@/lib/supabase/server'
 import { DashboardClient } from '@/components/dashboard/DashboardClient'
 import {
@@ -26,8 +27,11 @@ export default async function DashboardPage() {
     isAdminOrBoard ? fetchCostingData(supabase) : Promise.resolve(null),
   ])
 
+  const sessionTeams = isAdminOrBoard ? ('all' as const) : await getUserAssignedTeamIds(user.id)
+
   return (
     <DashboardClient
+      todaySessions={<TodaySessions teamIds={sessionTeams} />}
       user={{ id: user.id, name: user.name, role: user.role }}
       initialData={{ playerStats, attendanceData, staffData, costingData }}
       defaultPreset={defaultPreset}
