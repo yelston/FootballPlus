@@ -51,7 +51,7 @@ export function SidebarAwareMain({ children }: { children: React.ReactNode }) {
   return (
     <main
       className={cn(
-        'flex-1 min-w-0 overflow-x-clip transition-[margin] duration-300',
+        'flex-1 min-w-0 overflow-x-clip transition-[margin] duration-300 print:!ml-0',
         isCollapsed ? 'lg:ml-16' : 'lg:ml-64'
       )}
     >

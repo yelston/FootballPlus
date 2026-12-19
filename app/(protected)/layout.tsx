@@ -29,7 +29,7 @@ export default async function ProtectedLayout({
         <div className="flex min-h-screen bg-fp-page">
           <Sidebar userRole={user.role} />
           <SidebarAwareMain>
-            <div className="sticky top-0 z-30 flex h-14 items-center gap-2 bg-fp-ink px-2 text-white lg:hidden">
+            <div className="sticky top-0 z-30 flex h-14 items-center gap-2 bg-fp-ink px-2 text-white lg:hidden print:hidden">
               <SidebarTrigger className="bg-transparent text-white hover:bg-white/10 hover:text-white" />
               <span className="font-display text-xl">Football Plus</span>
             </div>

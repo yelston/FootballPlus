@@ -18,6 +18,7 @@ import {
   Briefcase,
   Home,
   BarChart2,
+  FileBarChart,
   BookOpen,
   ClipboardList,
   ScrollText,
@@ -51,6 +52,7 @@ const navigationGroups: NavigationGroup[] = [
       { name: 'Check-in', href: '/coach', icon: QrCode },
       { name: 'Players', href: '/players', icon: UserCircle },
       { name: 'Teams', href: '/teams', icon: UsersRound },
+      { name: 'Monthly report', href: '/reporting/monthly', icon: FileBarChart, roles: ['admin', 'board', 'staff'] },
       { name: 'Reports', href: '/reporting', icon: BarChart2, roles: ['admin', 'board'] },
       { name: 'FP Team', href: '/fp-team', icon: ShieldCheck, roles: ['admin'] },
     ],
@@ -108,7 +110,11 @@ export function Sidebar({ userRole }: SidebarProps) {
   const legacyItems = visibleGroups.filter((g) => g.label.startsWith('Legacy')).flatMap((g) => g.items)
   const [legacyOpen, setLegacyOpen] = useState(() => !!pathname?.startsWith('/legacy'))
 
-  const isActive = (href: string) => pathname === href || (href !== '/' && !!pathname?.startsWith(href))
+  // The longest matching link wins, so /reporting/monthly doesn't also light up Reports.
+  const allHrefs = navigationGroups.flatMap((g) => g.items.map((i) => i.href))
+  const matches = (href: string) => pathname === href || (href !== '/' && !!pathname?.startsWith(`${href}/`))
+  const isActive = (href: string) =>
+    matches(href) && !allHrefs.some((h) => h.length > href.length && h.startsWith(href) && matches(h))
 
   const navLink = (item: NavigationItem, muted = false) => {
     const Icon = item.icon
@@ -144,7 +150,7 @@ export function Sidebar({ userRole }: SidebarProps) {
 
       <aside
         className={cn(
-          'fixed left-0 top-0 z-40 h-screen bg-fp-ink text-white transition-[transform,width] duration-300 lg:translate-x-0',
+          'fixed left-0 top-0 z-40 h-screen bg-fp-ink text-white transition-[transform,width] duration-300 lg:translate-x-0 print:hidden',
           isCollapsed ? 'lg:w-16' : 'lg:w-64',
           'w-64',
           isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
