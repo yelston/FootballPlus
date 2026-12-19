@@ -3,6 +3,7 @@ import { SidebarProvider, SidebarTrigger, SidebarAwareMain } from '@/components/
 import { ToastProvider } from '@/components/ui/toast'
 import { getCurrentUser } from '@/lib/auth'
 import { redirect } from 'next/navigation'
+import { headers } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
 
 export default async function ProtectedLayout({
@@ -21,6 +22,12 @@ export default async function ProtectedLayout({
       data: { user: authUser },
     } = await createClient().auth.getUser()
     redirect(authUser ? '/family' : '/login?invalid_session=1')
+  }
+
+  // Board accounts see totals only (Elston, 19 Dec): the monthly report and their profile.
+  if (user.role === 'board') {
+    const path = headers().get('x-fp-path') || ''
+    if (!path.startsWith('/reporting/monthly') && !path.startsWith('/profile')) redirect('/reporting/monthly')
   }
 
   return (

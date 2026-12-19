@@ -1,3 +1,4 @@
+import { redirect } from 'next/navigation'
 import { getCurrentUser, getUserAssignedTeamIds } from '@/lib/auth'
 import { TodaySessions } from '@/components/dashboard/TodaySessions'
 import { createClient } from '@/lib/supabase/server'
@@ -12,6 +13,7 @@ import { getDateRangeForPreset } from '@/components/dashboard/dashboardPresets'
 
 export default async function DashboardPage() {
   const user = await getCurrentUser()
+  if (user?.role === 'board') redirect('/reporting/monthly')
   if (!user) return null
 
   const supabase = createClient()

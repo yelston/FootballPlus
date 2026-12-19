@@ -44,16 +44,19 @@ interface NavigationGroup {
   items: NavigationItem[]
 }
 
+// Everyone but board, who see totals only (Elston, 19 Dec).
+const STAFF: UserRole[] = ['admin', 'coach', 'staff', 'volunteer']
+
 const navigationGroups: NavigationGroup[] = [
   {
     label: 'Main',
     items: [
-      { name: 'Dashboard', href: '/', icon: LayoutDashboard },
-      { name: 'Check-in', href: '/coach', icon: QrCode },
-      { name: 'Players', href: '/players', icon: UserCircle },
-      { name: 'Teams', href: '/teams', icon: UsersRound },
+      { name: 'Dashboard', href: '/', icon: LayoutDashboard, roles: STAFF },
+      { name: 'Check-in', href: '/coach', icon: QrCode, roles: STAFF },
+      { name: 'Players', href: '/players', icon: UserCircle, roles: STAFF },
+      { name: 'Teams', href: '/teams', icon: UsersRound, roles: STAFF },
       { name: 'Monthly report', href: '/reporting/monthly', icon: FileBarChart, roles: ['admin', 'board', 'staff'] },
-      { name: 'Reports', href: '/reporting', icon: BarChart2, roles: ['admin', 'board'] },
+      { name: 'Reports', href: '/reporting', icon: BarChart2, roles: ['admin'] },
       { name: 'FP Team', href: '/fp-team', icon: ShieldCheck, roles: ['admin'] },
     ],
   },
