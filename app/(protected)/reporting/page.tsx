@@ -4,22 +4,8 @@ import { ReportingView } from '@/components/reporting/ReportingView'
 import { computeProgrammeActuals, computeProgrammeDiagnostics } from '@/lib/reportingComputed'
 import type { Database } from '@/types/database'
 import type { FundingEntryLight, StaffTimesheetRow } from '@/components/reporting/BoardGrantTab'
-import type { StaffWeeklyMetricRow } from '@/components/reporting/StaffTab'
 
 type ProgrammeMetricRow = Database['public']['Tables']['programme_metrics']['Row']
-type PlayerLiteracyRow = Pick<
-  Database['public']['Tables']['players']['Row'],
-  | 'id'
-  | 'firstName'
-  | 'lastName'
-  | 'preferredName'
-  | 'literacyEnrolled'
-  | 'literacyReadingBaseline'
-  | 'literacyReadingCurrent'
-  | 'literacyReadingImprovement'
-  | 'literacySessionsAttended'
->
-type LiteracySessionRow = Database['public']['Tables']['literacy_sessions']['Row']
 type TechnicalPlayerRow = Pick<
   Database['public']['Tables']['players']['Row'],
   'id' | 'dob' | 'technicalSprint' | 'technicalDribbling' | 'technicalJuggling' | 'technicalYoyo'
@@ -79,15 +65,6 @@ async function fetchAttendanceRows(
   return { data: rows }
 }
 
-// staff_weekly_metrics is not yet in the auto-generated DB types
-async function fetchStaffOpsRows(
-  supabase: ReturnType<typeof createClient>
-): Promise<{ data: StaffWeeklyMetricRow[] | null }> {
-  const client = supabase as unknown as { from: (t: string) => { select: (c: string) => { order: (k: string) => Promise<{ data: unknown[] | null }> } } }
-  const result = await client.from('staff_weekly_metrics').select('*').order('sort_order')
-  return { data: result.data as StaffWeeklyMetricRow[] | null }
-}
-
 export default async function ReportingPage() {
   const user = await requireRole(['admin']) // board: monthly report only (19 Dec)
   const canEdit = user.role === 'admin'
@@ -97,27 +74,14 @@ export default async function ReportingPage() {
 
   const [
     { data: metrics },
-    { data: players },
-    { data: literacySessions },
     { data: teams },
     { data: playerTeams },
     { data: attendance },
     { data: technicalPlayers },
     { data: fundingRaw },
     { data: staffTimesheetRaw },
-    { data: staffOpsRaw },
   ] = await Promise.all([
     supabase.from('programme_metrics').select('*').returns<ProgrammeMetricRow[]>(),
-    supabase
-      .from('players')
-      .select('id, firstName, lastName, preferredName, literacyEnrolled, literacyReadingBaseline, literacyReadingCurrent, literacyReadingImprovement, literacySessionsAttended')
-      .order('firstName')
-      .returns<PlayerLiteracyRow[]>(),
-    supabase
-      .from('literacy_sessions')
-      .select('*')
-      .order('date', { ascending: true })
-      .returns<LiteracySessionRow[]>(),
     supabase
       .from('teams')
       .select('id, name, category')
@@ -141,8 +105,6 @@ export default async function ReportingPage() {
       .gte('date', `${year}-01-01`)
       .lte('date', `${year}-12-31`)
       .returns<StaffTimesheetRow[]>(),
-    // staff_weekly_metrics not yet in generated DB types — cast to bypass
-    fetchStaffOpsRows(supabase),
   ])
 
   const computedActuals = computeProgrammeActuals(
@@ -163,8 +125,6 @@ export default async function ReportingPage() {
       <ReportingView
         metrics={metrics ?? []}
         canEdit={canEdit}
-        players={players ?? []}
-        literacySessions={literacySessions ?? []}
         computedActuals={computedActuals}
         programmeDiagnostics={programmeDiagnostics}
         teams={teams ?? []}
@@ -172,7 +132,6 @@ export default async function ReportingPage() {
         technicalPlayers={technicalPlayers ?? []}
         fundingEntries={fundingRaw ?? []}
         staffTimesheetRows={staffTimesheetRaw ?? []}
-        staffOpsRows={staffOpsRaw ?? []}
       />
     </div>
   )
