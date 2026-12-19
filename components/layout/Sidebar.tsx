@@ -73,6 +73,8 @@ const navigationGroups: NavigationGroup[] = [
       { name: 'Funding Register', href: '/legacy/funding-register', icon: ScrollText, roles: ['admin'] },
       { name: 'Coaching', href: '/legacy/coaching', icon: BookOpen, roles: ['admin'] },
       { name: 'Staff Costing', href: '/legacy/staff', icon: Briefcase, roles: ['admin'] },
+      { name: 'Literacy report', href: '/legacy/literacy', icon: BookOpen, roles: ['admin'] },
+      { name: 'Staff metrics', href: '/legacy/staff-metrics', icon: Briefcase, roles: ['admin'] },
       { name: 'Positions', href: '/legacy/positions', icon: LayoutList, roles: ['admin'] },
       { name: 'Houses', href: '/legacy/house', icon: Home, roles: ['admin'] },
     ],
