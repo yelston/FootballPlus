@@ -11,6 +11,8 @@ import { QrCard } from '@/components/coach/QrCard'
 import { TeamRow } from '@/components/coach/TeamRow'
 import { ConfirmList } from '@/components/coach/ConfirmList'
 import { getSessionsToConfirm } from '@/lib/checkin/toConfirm'
+import { FollowUps } from '@/components/coach/FollowUps'
+import { getOpenFollowUps } from '@/lib/checkin/followUps'
 import { todayInSingapore } from '@/lib/checkin/time'
 
 export const dynamic = 'force-dynamic'
@@ -38,11 +40,16 @@ export default async function CoachHomePage() {
   const colour = todayColour()
   // Confirming belongs to the team's own staff; admins see every team.
   const confirmTeams = user.role === 'admin' ? teams : mine
-  const toConfirm = await getSessionsToConfirm(
-    db,
-    confirmTeams.map((t) => t.id),
-    new Map(teams.map((t) => [t.id, t.name]))
-  )
+  const teamNames = new Map(teams.map((t) => [t.id, t.name]))
+  const [toConfirm, followUps] = await Promise.all([
+    getSessionsToConfirm(
+      db,
+      confirmTeams.map((t) => t.id),
+      teamNames
+    ),
+    // Missed 2 in a row (028). Until 028 is run, the table is missing and this is empty.
+    getOpenFollowUps(db, teamNames),
+  ])
 
   return (
     <div className="mx-auto flex min-h-[calc(100dvh-7rem)] max-w-md flex-col gap-3 pb-4">
@@ -57,6 +64,8 @@ export default async function CoachHomePage() {
       <QrCard colour={colour} />
 
       <ConfirmList sessions={toConfirm} today={todayInSingapore()} />
+
+      <FollowUps items={followUps} />
 
       {mine.length > 0 && (
         <section aria-label="My teams today" className="space-y-2">
