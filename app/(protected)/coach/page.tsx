@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { BookOpen, ChevronRight, Search, Users } from 'lucide-react'
+import { BookOpen, ChevronRight, NotebookPen, Search, Users } from 'lucide-react'
 import { getCurrentUser } from '@/lib/auth'
 import { createClient } from '@/lib/supabase/server'
 import { untyped } from '@/lib/checkin/db'
@@ -35,6 +35,13 @@ export default async function CoachHomePage() {
     // Champions study time link: admins and mentors only (030). Missing function = no link.
     db.rpc('can_run_study_time'),
   ])
+  // Coach reviews due on my teams (035). Missing function = no link.
+  const { data: reviewRows } = await db.rpc('review_status')
+  const reviewsDue = new Set(
+    ((reviewRows || []) as { player_id: string; my_team: boolean; due: boolean }[])
+      .filter((r) => r.my_team && r.due)
+      .map((r) => r.player_id)
+  ).size
 
   const mine = teams.filter((t) => t.mine)
   const others = teams.filter((t) => !t.mine)
@@ -127,6 +134,15 @@ export default async function CoachHomePage() {
             <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-white no-underline">
               {waitingFamilies}
             </span>
+          )}
+        </Link>
+        <Link
+          href="/reviews"
+          className="flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-fp-ink-2 underline underline-offset-2"
+        >
+          <NotebookPen className="h-4 w-4" /> Reviews
+          {reviewsDue > 0 && (
+            <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-white no-underline">{reviewsDue} due</span>
           )}
         </Link>
       </div>

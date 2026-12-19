@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils'
 import {
   LayoutDashboard,
   ShieldCheck,
+  NotebookPen,
   UserCircle,
   UsersRound,
   Calendar,
@@ -56,6 +57,7 @@ const navigationGroups: NavigationGroup[] = [
       { name: 'Check-in', href: '/coach', icon: QrCode, roles: STAFF },
       { name: 'Players', href: '/players', icon: UserCircle, roles: STAFF },
       { name: 'Teams', href: '/teams', icon: UsersRound, roles: STAFF },
+      { name: 'Reviews', href: '/reviews', icon: NotebookPen, roles: STAFF },
       { name: 'Monthly report', href: '/reporting/monthly', icon: FileBarChart, roles: ['admin', 'board', 'staff'] },
       { name: 'Reports', href: '/reporting', icon: BarChart2, roles: ['admin'] },
       { name: 'League', href: '/league', icon: Trophy, roles: ['admin'] },
