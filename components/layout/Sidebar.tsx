@@ -21,12 +21,12 @@ import {
   BookOpen,
   ClipboardList,
   ScrollText,
+  Archive,
+  ChevronDown,
   QrCode,
   type LucideIcon,
 } from 'lucide-react'
 import { useSidebar } from './SidebarContext'
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
-import { Button } from '@/components/ui/button'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import type { UserRole } from '@/lib/auth'
@@ -47,27 +47,12 @@ const navigationGroups: NavigationGroup[] = [
   {
     label: 'Main',
     items: [
-      { name: 'Check-in', href: '/coach', icon: QrCode },
       { name: 'Dashboard', href: '/', icon: LayoutDashboard },
+      { name: 'Check-in', href: '/coach', icon: QrCode },
       { name: 'Players', href: '/players', icon: UserCircle },
-    ],
-  },
-  {
-    label: 'Insights',
-    items: [
-      { name: 'Reporting', href: '/reporting', icon: BarChart2, roles: ['admin', 'board'] },
-    ],
-  },
-  {
-    label: 'People & Operations',
-    items: [
-      { name: 'FP Team', href: '/fp-team', icon: ShieldCheck, roles: ['admin'] },
-    ],
-  },
-  {
-    label: 'Setup',
-    items: [
       { name: 'Teams', href: '/teams', icon: UsersRound },
+      { name: 'Reports', href: '/reporting', icon: BarChart2, roles: ['admin', 'board'] },
+      { name: 'FP Team', href: '/fp-team', icon: ShieldCheck, roles: ['admin'] },
     ],
   },
   {
@@ -110,190 +95,123 @@ export function Sidebar({ userRole }: SidebarProps) {
     router.prefetch(href)
   }
 
-  const navigationGroupsForRole = navigationGroups
+  const visibleGroups = navigationGroups
     .map((group) => ({
       ...group,
-      items: group.items.filter((item) => {
-        if (item.roles && !item.roles.includes(userRole)) {
-          return false
-        }
-        return true
-      }),
+      items: group.items.filter((item) => !item.roles || item.roles.includes(userRole)),
     }))
     .filter((group) => group.items.length > 0)
 
-  const activeGroupLabels = navigationGroupsForRole
-    .filter((group) =>
-      group.items.some((item) =>
-        pathname === item.href || (item.href !== '/' && pathname?.startsWith(item.href))
-      )
+  // Design (Dec 2026): one flat list on near-black; the read-only Legacy group sits
+  // apart at the bottom in grey so nobody mistakes it for the live system.
+  const mainItems = visibleGroups.filter((g) => !g.label.startsWith('Legacy')).flatMap((g) => g.items)
+  const legacyItems = visibleGroups.filter((g) => g.label.startsWith('Legacy')).flatMap((g) => g.items)
+  const [legacyOpen, setLegacyOpen] = useState(() => !!pathname?.startsWith('/legacy'))
+
+  const isActive = (href: string) => pathname === href || (href !== '/' && !!pathname?.startsWith(href))
+
+  const navLink = (item: NavigationItem, muted = false) => {
+    const Icon = item.icon
+    const active = isActive(item.href)
+    return (
+      <Link
+        key={item.href}
+        href={item.href}
+        onClick={() => setIsOpen(false)}
+        onMouseEnter={() => handlePrefetch(item.href)}
+        onFocus={() => handlePrefetch(item.href)}
+        title={isCollapsed ? item.name : undefined}
+        aria-current={active ? 'page' : undefined}
+        className={cn(
+          'flex min-h-[44px] items-center rounded-[10px] px-3 text-[15px] transition-colors',
+          isCollapsed ? 'justify-center' : 'gap-3',
+          active
+            ? 'bg-[#262626] font-semibold text-white'
+            : muted
+              ? 'text-[#8A8A8A] hover:bg-white/5 hover:text-[#D4D4D4]'
+              : 'text-[#D4D4D4] hover:bg-white/5 hover:text-white'
+        )}
+      >
+        <Icon className={cn('shrink-0', muted ? 'h-4 w-4' : 'h-5 w-5')} aria-hidden />
+        {!isCollapsed && <span className="truncate">{item.name}</span>}
+      </Link>
     )
-    .map((group) => group.label)
-
-  const defaultOpenGroups = activeGroupLabels.length > 0
-    ? activeGroupLabels
-    : navigationGroupsForRole.map((group) => group.label)
-
-  const visibleNavigationItems = navigationGroupsForRole.flatMap((group) => group.items)
+  }
 
   return (
     <>
-      {/* Mobile sidebar overlay */}
-      {isOpen && (
-        <div
-          className="lg:hidden fixed inset-0 bg-black/50 z-40"
-          onClick={() => setIsOpen(false)}
-        />
-      )}
+      {isOpen && <div className="fixed inset-0 z-40 bg-black/50 lg:hidden" onClick={() => setIsOpen(false)} />}
 
-      {/* Sidebar */}
       <aside
         className={cn(
-          'fixed top-0 left-0 z-40 h-screen bg-card border-r transition-[transform,width] duration-300 lg:translate-x-0',
+          'fixed left-0 top-0 z-40 h-screen bg-fp-ink text-white transition-[transform,width] duration-300 lg:translate-x-0',
           isCollapsed ? 'lg:w-16' : 'lg:w-64',
           'w-64',
           isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         )}
       >
         <div className="flex h-full flex-col">
-          {/* Header */}
-          <div className={cn('flex h-16 items-center border-b', isCollapsed ? 'justify-center px-2' : 'px-6')}>
-            {isCollapsed ? (
-              <Link href="/" onClick={() => setIsOpen(false)}>
-                <Image
-                  src="/images/logo/FP Logo.png"
-                  alt="Football Plus Logo"
-                  width={32}
-                  height={32}
-                  className="h-8 w-8 object-contain"
-                  priority
-                />
-              </Link>
-            ) : (
-              <Link href="/" className="flex items-center" onClick={() => setIsOpen(false)}>
-                <Image
-                  src="/images/logo/FP Logo.png"
-                  alt="Football Plus Logo"
-                  width={120}
-                  height={40}
-                  className="h-8 w-auto object-contain"
-                  priority
-                />
-              </Link>
-            )}
+          <div className={cn('flex h-20 items-center', isCollapsed ? 'justify-center px-2' : 'px-6')}>
+            <Link href="/" onClick={() => setIsOpen(false)} aria-label="Football Plus home">
+              <Image
+                src="/images/logo/FP Logo.png"
+                alt="Football Plus"
+                width={isCollapsed ? 32 : 72}
+                height={isCollapsed ? 32 : 72}
+                className={cn('h-auto object-contain brightness-0 invert', isCollapsed ? 'w-8' : 'w-[72px]')}
+                priority
+              />
+            </Link>
           </div>
 
-          {/* Nav */}
-          <nav className={cn('flex-1 py-4', isCollapsed ? 'space-y-1 px-2' : 'space-y-5 px-3')}>
-            {isCollapsed ? (
-              visibleNavigationItems.map((item) => {
-                const Icon = item.icon
-                const isActive = pathname === item.href ||
-                  (item.href !== '/' && pathname?.startsWith(item.href))
+          <nav className={cn('flex-1 space-y-1 overflow-y-auto pb-4', isCollapsed ? 'px-2' : 'px-4')}>
+            {mainItems.map((item) => navLink(item))}
 
-                return (
-                  <Link
-                    key={item.name}
-                    href={item.href}
-                    onClick={() => setIsOpen(false)}
-                    onMouseEnter={() => handlePrefetch(item.href)}
-                    onFocus={() => handlePrefetch(item.href)}
-                    title={item.name}
-                    className={cn(
-                      'flex items-center rounded-lg px-3 py-2 text-sm font-medium transition-colors justify-center gap-0',
-                      isActive
-                        ? 'bg-primary text-primary-foreground'
-                        : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
-                    )}
-                  >
-                    <Icon className="h-5 w-5 shrink-0" />
-                  </Link>
-                )
-              })
-            ) : (
-              <Accordion
-                type="multiple"
-                defaultValue={defaultOpenGroups}
-                className="space-y-2"
-              >
-                {navigationGroupsForRole.map((group) => (
-                  <AccordionItem key={group.label} value={group.label} className="border-b-0">
-                    <AccordionTrigger className="rounded-lg px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/80 hover:bg-accent hover:text-accent-foreground hover:no-underline">
-                      {group.label}
-                    </AccordionTrigger>
-                    <AccordionContent className="space-y-1 pb-1 pt-1">
-                      {group.items.map((item) => {
-                        const Icon = item.icon
-                        const isActive = pathname === item.href ||
-                          (item.href !== '/' && pathname?.startsWith(item.href))
-
-                        return (
-                          <Link
-                            key={item.name}
-                            href={item.href}
-                            onClick={() => setIsOpen(false)}
-                            onMouseEnter={() => handlePrefetch(item.href)}
-                            onFocus={() => handlePrefetch(item.href)}
-                            className={cn(
-                              'flex items-center rounded-lg px-3 py-2 text-sm font-medium transition-colors gap-3',
-                              isActive
-                                ? 'bg-primary text-primary-foreground'
-                                : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
-                            )}
-                          >
-                            <Icon className="h-5 w-5 shrink-0" />
-                            {item.name}
-                          </Link>
-                        )
-                      })}
-                    </AccordionContent>
-                  </AccordionItem>
-                ))}
-              </Accordion>
+            {legacyItems.length > 0 && (
+              <div className="pt-6">
+                {isCollapsed ? (
+                  legacyItems.map((item) => navLink(item, true))
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setLegacyOpen((o) => !o)}
+                      aria-expanded={legacyOpen}
+                      className="flex min-h-[44px] w-full items-center gap-3 rounded-[10px] px-3 text-left text-sm text-[#8A8A8A] hover:bg-white/5 hover:text-[#D4D4D4]"
+                    >
+                      <Archive className="h-4 w-4 shrink-0" aria-hidden />
+                      <span className="flex-1">Legacy (read-only)</span>
+                      <ChevronDown className={cn('h-4 w-4 transition-transform', legacyOpen && 'rotate-180')} aria-hidden />
+                    </button>
+                    {legacyOpen && <div className="space-y-1 pl-2">{legacyItems.map((item) => navLink(item, true))}</div>}
+                  </>
+                )}
+              </div>
             )}
           </nav>
 
-          {/* Bottom section */}
-          <div className={cn('border-t p-4', isCollapsed && 'flex flex-col items-center px-2')}>
-            <Link
-              href="/profile"
-              title={isCollapsed ? 'My Profile' : undefined}
-              className={cn(
-                'flex items-center rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-                isCollapsed ? 'justify-center gap-0 w-full' : 'gap-3',
-                pathname === '/profile'
-                  ? 'bg-primary text-primary-foreground'
-                  : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
-              )}
-            >
-              <UserCircle className="h-5 w-5 shrink-0" />
-              {!isCollapsed && 'My Profile'}
-            </Link>
-            <Button
-              variant="ghost"
-              title={isCollapsed ? 'Sign Out' : undefined}
-              className={cn(
-                'mt-2 w-full',
-                isCollapsed ? 'justify-center px-0' : 'justify-start gap-3'
-              )}
+          <div className={cn('space-y-1 border-t border-white/10 py-3', isCollapsed ? 'px-2' : 'px-4')}>
+            {navLink({ name: 'My profile', href: '/profile', icon: UserCircle })}
+            <button
+              type="button"
               onClick={handleLogout}
+              title={isCollapsed ? 'Sign out' : undefined}
+              className={cn(
+                'flex min-h-[44px] w-full items-center rounded-[10px] px-3 text-[15px] text-[#D4D4D4] hover:bg-white/5 hover:text-white',
+                isCollapsed ? 'justify-center' : 'gap-3'
+              )}
             >
-              <LogOut className="h-5 w-5 shrink-0" />
-              {!isCollapsed && 'Sign Out'}
-            </Button>
+              <LogOut className="h-5 w-5 shrink-0" aria-hidden />
+              {!isCollapsed && 'Sign out'}
+            </button>
           </div>
 
-          {/* Desktop collapse toggle */}
           <button
             onClick={toggleCollapsed}
-            className="hidden lg:flex items-center justify-center h-8 w-8 rounded-full bg-background border shadow-sm absolute -right-4 top-1/2 -translate-y-1/2 hover:bg-accent transition-colors z-50"
+            className="absolute -right-4 top-1/2 z-50 hidden h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-fp-line bg-card text-fp-ink shadow-sm transition-colors hover:bg-secondary lg:flex"
             aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           >
-            {isCollapsed ? (
-              <ChevronRight className="h-4 w-4" />
-            ) : (
-              <ChevronLeft className="h-4 w-4" />
-            )}
+            {isCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
           </button>
         </div>
       </aside>

@@ -52,7 +52,7 @@ export function ProgrammeSection({ programme, rowStates, diagnostic, onFieldChan
   const [isOpen, setIsOpen] = useState(true)
 
   return (
-    <div className="overflow-hidden rounded-lg border">
+    <div className="overflow-hidden rounded-card bg-card">
       <button
         type="button"
         onClick={() => setIsOpen((o) => !o)}

@@ -21,9 +21,11 @@ export default async function FamilyHomePage() {
       {players.length > 0 && (
         <Link
           href="/scan"
-          className="flex h-16 w-full items-center justify-center gap-3 rounded-card bg-fp-red-press text-lg font-bold text-white shadow-sm active:bg-fp-red-dark"
+          className="flex min-h-[176px] w-full flex-col items-center justify-center gap-3 rounded-[24px] bg-fp-red-press text-white shadow-sm active:bg-fp-red-dark"
         >
-          <QrCode className="h-6 w-6" /> Scan to check in
+          <QrCode className="h-14 w-14" strokeWidth={1.75} />
+          <span className="font-display text-4xl leading-none">Scan to check in</span>
+          <span className="text-sm font-medium opacity-90">Point at the QR on your coach&apos;s phone</span>
         </Link>
       )}
 

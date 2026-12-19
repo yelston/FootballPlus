@@ -158,7 +158,7 @@ export function StaffTab({ initialRows, canEdit }: StaffTabProps) {
       </div>
 
       {sortedGroups.length === 0 && (
-        <div className="flex items-center justify-center rounded-lg border border-dashed py-20 text-muted-foreground">
+        <div className="flex items-center justify-center rounded-card border-2 border-dashed border-fp-line py-20 text-muted-foreground">
           No metrics configured. Add rows to the staff_weekly_metrics table to get started.
         </div>
       )}
@@ -168,7 +168,7 @@ export function StaffTab({ initialRows, canEdit }: StaffTabProps) {
         const subtitle = cohort ? `${cohort}` : null
 
         return (
-          <div key={groupKey} className="overflow-hidden rounded-lg border border-gray-200">
+          <div key={groupKey} className="overflow-hidden rounded-card bg-card">
             {/* Section header */}
             <div className="bg-[#1e3a5f] px-4 py-2.5">
               <h2 className="text-sm font-semibold uppercase tracking-wide text-white">

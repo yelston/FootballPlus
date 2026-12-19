@@ -84,7 +84,7 @@ export function AttendanceSection({ attendanceData, dateRange, loading }: Attend
         {!isFuture && attendanceData.byTeam.length > 0 && (
           <div>
             <p className="mb-2 text-xs font-medium text-muted-foreground uppercase tracking-wide">By Team</p>
-            <div className="overflow-hidden rounded-md border">
+            <div className="overflow-hidden rounded-xl border border-[#EDEDED]">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b bg-muted/50">

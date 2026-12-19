@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
+import { cache } from 'react'
 import type { Database } from '@/types/database'
 
 export type UserRole = 'admin' | 'board' | 'coach' | 'staff' | 'volunteer'
@@ -17,7 +18,8 @@ export interface User {
 type UserRow = Database['public']['Tables']['users']['Row']
 type TeamRow = Database['public']['Tables']['teams']['Row']
 
-export async function getCurrentUser(): Promise<User | null> {
+// Cached per request: the layout and the page both ask, but Supabase is called once.
+export const getCurrentUser = cache(async function getCurrentUser(): Promise<User | null> {
   const supabase = createClient()
   
   const {
@@ -39,7 +41,7 @@ export async function getCurrentUser(): Promise<User | null> {
   }
 
   return user
-}
+})
 
 export async function requireAuth(): Promise<User> {
   const user = await getCurrentUser()

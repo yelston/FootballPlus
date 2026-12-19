@@ -222,7 +222,7 @@ export function PlayersList({ initialPlayers, teams, canEdit }: PlayersListProps
         <Button
           variant={categoryFilter === null ? 'default' : 'outline'}
           size="sm"
-          className="rounded-full h-7 px-3 text-xs"
+          className="rounded-full h-8 px-3.5 text-xs font-semibold"
           onClick={() => setCategoryFilter(null)}
         >
           All
@@ -232,7 +232,7 @@ export function PlayersList({ initialPlayers, teams, canEdit }: PlayersListProps
             key={cat}
             variant={categoryFilter === cat ? 'default' : 'outline'}
             size="sm"
-            className="rounded-full h-7 px-3 text-xs"
+            className="rounded-full h-8 px-3.5 text-xs font-semibold"
             onClick={() => toggleCategory(cat)}
           >
             {cat}
@@ -247,7 +247,7 @@ export function PlayersList({ initialPlayers, teams, canEdit }: PlayersListProps
           <Button
             variant={teamFilter.includes('none') ? 'default' : 'outline'}
             size="sm"
-            className="rounded-full h-7 px-3 text-xs shrink-0"
+            className="rounded-full h-8 px-3.5 text-xs font-semibold shrink-0"
             onClick={() => toggleTeam('none')}
           >
             No Team
@@ -257,7 +257,7 @@ export function PlayersList({ initialPlayers, teams, canEdit }: PlayersListProps
               key={team.id}
               variant={teamFilter.includes(team.id) ? 'default' : 'outline'}
               size="sm"
-              className="rounded-full h-7 px-3 text-xs shrink-0"
+              className="rounded-full h-8 px-3.5 text-xs font-semibold shrink-0"
               onClick={() => toggleTeam(team.id)}
             >
               {team.name}
@@ -268,13 +268,13 @@ export function PlayersList({ initialPlayers, teams, canEdit }: PlayersListProps
 
       {/* Summary: counts per team/category */}
       {filteredPlayers.length > 0 && (
-        <Accordion type="single" collapsible className="rounded-md border bg-muted px-3">
+        <Accordion type="single" collapsible className="rounded-card bg-card px-4">
           <AccordionItem value="summary" className="border-b-0">
             <AccordionTrigger className="text-sm">
               Player Summary ({filteredPlayers.length})
             </AccordionTrigger>
             <AccordionContent>
-              <div className="rounded-md border">
+              <div className="overflow-hidden rounded-xl border border-[#EDEDED]">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -313,7 +313,7 @@ export function PlayersList({ initialPlayers, teams, canEdit }: PlayersListProps
 
       {/* Results */}
       {filteredPlayers.length === 0 ? (
-        <div className="rounded-lg border p-8 text-center">
+        <div className="rounded-card bg-card p-8 text-center">
           <p className="text-muted-foreground">
             {searchQuery || teamFilter.length > 0 || categoryFilter
               ? 'No players found matching your filters.'
@@ -329,7 +329,7 @@ export function PlayersList({ initialPlayers, teams, canEdit }: PlayersListProps
               return (
                 <div
                   key={player.id}
-                  className="rounded-md border p-4 cursor-pointer hover:bg-muted/50 transition-colors"
+                  className="rounded-card bg-card p-4 cursor-pointer transition-colors active:bg-fp-page"
                   onClick={() => router.push(detailHref(player.id))}
                 >
                   <div className="min-w-0">
@@ -347,7 +347,7 @@ export function PlayersList({ initialPlayers, teams, canEdit }: PlayersListProps
           </div>
 
           {/* Desktop table */}
-          <div className="hidden md:block rounded-md border">
+          <div className="hidden md:block overflow-hidden rounded-card bg-card px-2">
             <Table>
               <TableHeader>
                 <TableRow>

@@ -26,15 +26,14 @@ export default async function ProtectedLayout({
   return (
     <ToastProvider>
       <SidebarProvider>
-        <div className="flex min-h-screen">
+        <div className="flex min-h-screen bg-fp-page">
           <Sidebar userRole={user.role} />
           <SidebarAwareMain>
-            <div className="p-4 pt-2 lg:p-8 lg:pt-8">
-              <div className="lg:hidden flex items-center shrink-0 mb-2">
-                <SidebarTrigger />
-              </div>
-              {children}
+            <div className="sticky top-0 z-30 flex h-14 items-center gap-2 bg-fp-ink px-2 text-white lg:hidden">
+              <SidebarTrigger className="bg-transparent text-white hover:bg-white/10 hover:text-white" />
+              <span className="font-display text-xl">Football Plus</span>
             </div>
+            <div className="mx-auto max-w-[1200px] p-4 pt-4 lg:px-10 lg:py-8">{children}</div>
           </SidebarAwareMain>
         </div>
       </SidebarProvider>

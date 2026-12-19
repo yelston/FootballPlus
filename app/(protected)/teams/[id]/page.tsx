@@ -84,7 +84,7 @@ export default async function TeamDetailPage({
           </Link>
         </Button>
         <div className="text-left sm:text-right">
-          <h1 className="text-3xl font-bold">{team.name}</h1>
+          <h1 className="font-display text-4xl text-fp-ink md:text-[44px]">{team.name}</h1>
           <p className="text-muted-foreground">Team Details</p>
         </div>
       </div>
@@ -153,7 +153,7 @@ export default async function TeamDetailPage({
               <>
                 <div className="space-y-3 md:hidden">
                   {players.map((player) => (
-                    <div key={player.id} className="rounded-md border p-3">
+                    <div key={player.id} className="rounded-xl bg-fp-page p-3">
                       <Link
                         href={`/players/${player.id}`}
                         className="font-semibold hover:underline"
@@ -174,7 +174,7 @@ export default async function TeamDetailPage({
                     </div>
                   ))}
                 </div>
-                <div className="hidden md:block rounded-md border">
+                <div className="hidden md:block overflow-hidden rounded-xl border border-[#EDEDED]">
                   <Table>
                     <TableHeader>
                       <TableRow>

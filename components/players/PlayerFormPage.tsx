@@ -557,10 +557,10 @@ export function PlayerFormPage({ mode, teams, positions, houses, player, initial
         )}
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <div className="sticky top-0 z-20 bg-background pb-2 space-y-2">
+          <div className="sticky top-14 z-20 bg-fp-page pb-2 space-y-2 lg:top-0">
             <div className="flex items-center justify-between rounded-lg bg-card p-3">
               <div className="space-y-0.5">
-                <h1 className="text-xl font-bold leading-tight">{isEditing ? 'Edit Player' : 'New Player'}</h1>
+                <h1 className="font-display text-3xl leading-none text-fp-ink">{isEditing ? 'Edit Player' : 'New Player'}</h1>
                 <p className="text-sm text-muted-foreground">
                   {isEditing
                     ? 'Update player profile information.'

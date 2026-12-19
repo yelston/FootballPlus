@@ -63,8 +63,8 @@ export function ReportingView({ metrics, canEdit, players, literacySessions, com
     <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full min-w-0 overflow-hidden">
       <div className="mb-3 flex items-end justify-between lg:mb-6">
         <div>
-          <h1 className="text-3xl font-bold">Reporting</h1>
-          <p className="text-muted-foreground">Quarterly impact summary across all programmes</p>
+          <h1 className="font-display text-4xl text-fp-ink md:text-[44px]">Reporting</h1>
+          <p className="mt-1 text-sm text-fp-ink-2">Quarterly impact summary across all programmes</p>
         </div>
         {canEdit && activeTab === 'program' && (
           <Button
@@ -79,7 +79,7 @@ export function ReportingView({ metrics, canEdit, players, literacySessions, com
           </Button>
         )}
       </div>
-      <TabsList className="grid h-auto w-full min-w-0 grid-cols-5 overflow-hidden lg:h-10">
+      <TabsList className="grid h-auto w-full min-w-0 grid-cols-5 overflow-hidden rounded-2xl lg:h-11 lg:rounded-full">
         <TabsTrigger value="program" className="min-w-0 truncate px-2 sm:px-3">
           Program
         </TabsTrigger>

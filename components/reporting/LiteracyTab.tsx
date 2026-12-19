@@ -74,24 +74,24 @@ export function LiteracyTab({ players, sessions }: Props) {
     <div className="space-y-6">
       {/* Summary stats */}
       <div className="grid grid-cols-3 gap-4">
-        <div className="rounded-lg border p-4">
+        <div className="rounded-card bg-card p-4">
           <p className="text-sm text-muted-foreground">Enrolled Players</p>
-          <p className="mt-1 text-2xl font-bold">{enrolledCount}</p>
+          <p className="mt-1 font-display text-[40px] text-fp-ink">{enrolledCount}</p>
         </div>
-        <div className="rounded-lg border p-4">
+        <div className="rounded-card bg-card p-4">
           <p className="text-sm text-muted-foreground">Total Sessions Logged</p>
-          <p className="mt-1 text-2xl font-bold">{totalSessions}</p>
+          <p className="mt-1 font-display text-[40px] text-fp-ink">{totalSessions}</p>
         </div>
-        <div className="rounded-lg border p-4">
+        <div className="rounded-card bg-card p-4">
           <p className="text-sm text-muted-foreground">Avg Reading Improvement</p>
-          <p className="mt-1 text-2xl font-bold">
+          <p className="mt-1 font-display text-[40px] text-fp-ink">
             {avgImprovement != null ? `+${avgImprovement}` : '—'}
           </p>
         </div>
       </div>
 
       {/* Player table */}
-      <div className="rounded-md border">
+      <div className="overflow-hidden rounded-card bg-card px-2">
         {/* Header */}
         <div className="hidden grid-cols-[1.5rem_1fr_5rem_5rem_5rem] gap-3 border-b bg-muted/40 px-3 py-2 text-xs font-medium text-muted-foreground lg:grid">
           <span />

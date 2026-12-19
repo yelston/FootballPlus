@@ -146,7 +146,7 @@ function IndexTable({ title, subtitle, ageGroups, minAge, players, metric, hideN
           {!hasAnyData ? (
             <p className="text-sm text-muted-foreground py-4 text-center">No players in the applicable age range.</p>
           ) : (
-            <div className="overflow-x-auto rounded-md border">
+            <div className="overflow-x-auto rounded-card bg-card px-2">
               <table className="w-full text-sm border-collapse">
                 <thead>
                   <tr className="bg-muted">

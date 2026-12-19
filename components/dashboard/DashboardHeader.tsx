@@ -29,14 +29,17 @@ export function DashboardHeader({ userName, preset, onPresetChange, loading }: D
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
       <div>
-        <h1 className="text-3xl font-bold">Dashboard</h1>
-        <p className="text-sm text-muted-foreground">Welcome back, {userName}</p>
+        <p className="text-sm text-fp-ink-2">
+          {new Intl.DateTimeFormat('en-SG', { timeZone: 'Asia/Singapore', weekday: 'short', day: 'numeric', month: 'short' }).format(new Date())}
+          {' · '}Welcome back, {userName}
+        </p>
+        <h1 className="mt-1 font-display text-4xl text-fp-ink md:text-[44px]">Dashboard</h1>
       </div>
       <div className="flex flex-col items-start gap-1 sm:items-end sm:mt-1">
         <div className="flex items-center gap-2">
           {loading && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
           <SelectRoot value={preset} onValueChange={(v) => onPresetChange(v as DashboardPreset)}>
-            <SelectTrigger className="w-[160px]">
+            <SelectTrigger className="w-[180px] bg-card">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
