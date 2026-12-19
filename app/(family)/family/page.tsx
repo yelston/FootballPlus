@@ -1,6 +1,9 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { QrCode, Plus, Lock, ChevronRight } from 'lucide-react'
+import { QrCode, Plus, Lock, ChevronRight, Star } from 'lucide-react'
+import { createClient } from '@/lib/supabase/server'
+import { untyped } from '@/lib/checkin/db'
+import { fmt } from '@/lib/points'
 import { getFamily, getParentMode, playerName } from '@/lib/family'
 import { StatusChip } from '@/components/fp'
 
@@ -10,6 +13,16 @@ export default async function FamilyHomePage() {
   if (links.length === 0) redirect(isStaff ? '/' : '/join')
 
   const waiting = links.filter((l) => l.status !== 'confirmed')
+
+  // Superhero points (036). Missing function = no points shown.
+  const db = untyped(createClient())
+  const totals = new Map<string, number>()
+  await Promise.all(
+    players.map(async (p) => {
+      const { data } = await db.rpc('player_points', { p_player_id: p.player_id })
+      if (data) totals.set(p.player_id, (data as { total: number }).total)
+    })
+  )
 
   return (
     <div className="space-y-6">
@@ -34,13 +47,25 @@ export default async function FamilyHomePage() {
           <h2 className="mb-2 px-1 text-xs font-semibold uppercase tracking-wide text-fp-ink-3">Players</h2>
           <ul className="divide-y divide-fp-line overflow-hidden rounded-card bg-card">
             {players.map((p) => (
-              <li key={p.player_id} className="flex min-h-[64px] items-center justify-between gap-3 px-4 py-3">
-                <div className="min-w-0">
-                  <p className="truncate text-[15px] font-semibold text-fp-ink">
-                    {playerName(p)} {p.last_name}
-                  </p>
-                  <p className="truncate text-sm text-fp-ink-2">{p.team_names.join(' · ') || 'No team yet'}</p>
-                </div>
+              <li key={p.player_id}>
+                <Link
+                  href={totals.has(p.player_id) ? `/family/points/${p.player_id}` : '/family'}
+                  className="flex min-h-[64px] items-center justify-between gap-3 px-4 py-3"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-[15px] font-semibold text-fp-ink">
+                      {playerName(p)} {p.last_name}
+                    </p>
+                    <p className="truncate text-sm text-fp-ink-2">{p.team_names.join(' · ') || 'No team yet'}</p>
+                  </div>
+                  {totals.has(p.player_id) && (
+                    <span className="flex shrink-0 items-center gap-1.5">
+                      <Star className="h-5 w-5 fill-[#FFC93C] text-[#FFC93C]" />
+                      <span className="font-display text-2xl text-fp-ink">{fmt(totals.get(p.player_id) || 0)}</span>
+                      <ChevronRight className="h-4 w-4 text-fp-ink-3" />
+                    </span>
+                  )}
+                </Link>
               </li>
             ))}
           </ul>

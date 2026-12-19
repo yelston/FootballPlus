@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { BookOpen, ChevronRight, NotebookPen, Search, Users } from 'lucide-react'
+import { BookOpen, ChevronRight, NotebookPen, Search, Star, Users } from 'lucide-react'
 import { getCurrentUser } from '@/lib/auth'
 import { createClient } from '@/lib/supabase/server'
 import { untyped } from '@/lib/checkin/db'
@@ -135,6 +135,12 @@ export default async function CoachHomePage() {
               {waitingFamilies}
             </span>
           )}
+        </Link>
+        <Link
+          href="/points"
+          className="flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-fp-ink-2 underline underline-offset-2"
+        >
+          <Star className="h-4 w-4" /> Points
         </Link>
         <Link
           href="/reviews"

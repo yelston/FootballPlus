@@ -9,6 +9,8 @@ import { ChampionsPanel, type ChampionRecord } from '@/components/players/Champi
 import { untyped } from '@/lib/checkin/db'
 import { LatestReviewCard } from '@/components/reviews/LatestReviewCard'
 import type { ReviewEntry } from '@/lib/reviews'
+import { PointsHistory } from '@/components/points/PointsHistory'
+import type { PlayerPoints } from '@/lib/points'
 import type { PlayerDetailViewModel, LiteracySession, PlayerNote } from '@/types/player'
 import type { Database } from '@/types/database'
 
@@ -186,6 +188,8 @@ export default async function PlayerDetailPage({
   // Coach reviews (035). Until 035 is run the function is missing and the card is hidden.
   const { data: reviewRows, error: reviewError } = await untyped(supabase).rpc('player_review_history', { p_player_id: player.id })
   const reviews = (reviewRows || []) as ReviewEntry[]
+  // Superhero points (036). Missing function = no card.
+  const { data: pointsData } = await untyped(supabase).rpc('player_points', { p_player_id: player.id })
 
   return (
     <div>
@@ -205,6 +209,11 @@ export default async function PlayerDetailPage({
       />
       {showChampions && (
         <ChampionsPanel playerId={player.id} record={champion} canEdit={isAdmin} staff={staffList} />
+      )}
+      {pointsData && (
+        <div id="points" className="mt-4">
+          <PointsHistory data={pointsData as PlayerPoints} name={player.preferredName || player.firstName} />
+        </div>
       )}
       {!reviewError && <LatestReviewCard playerId={player.id} latest={reviews[0] || null} count={reviews.length} />}
     </div>
