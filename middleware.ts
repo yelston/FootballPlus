@@ -69,7 +69,8 @@ export async function middleware(request: NextRequest) {
     path.startsWith('/signup') ||
     path.startsWith('/forgot-password') ||
     path.startsWith('/reset-password') ||
-    path.startsWith('/auth/callback')
+    path.startsWith('/auth/callback') ||
+    path.startsWith('/cfl/') // public league sign-up for outside clubs (033)
 
   // If there's an auth error or no user, treat as unauthenticated
   const isAuthenticated = user && !authError
