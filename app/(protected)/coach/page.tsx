@@ -8,6 +8,7 @@ import { formatTime, todayInSingapore } from '@/lib/checkin/time'
 import type { SessionRow } from '@/lib/checkin/types'
 import { PageHeading, SessionCard } from '@/components/fp'
 import { StartSessionForm } from '@/components/coach/StartSessionForm'
+import { openTodaySession } from './actions'
 
 const errors: Record<string, string> = {
   missing: 'Pick a team and both times.',
@@ -42,34 +43,31 @@ export default async function CoachTodayPage({ searchParams }: { searchParams: {
 
   const today = todayInSingapore()
   let sessions: SessionRow[] = []
-  const counts = new Map<string, { inCount: number; roster: number }>()
+  const inCount = new Map<string, number>()
+  const roster = new Map<string, number>()
 
   if (teamIds.length > 0) {
-    const { data } = await db
-      .from('sessions')
-      .select('id, team_id, type, session_date, starts_at, ends_at, location, status, checkin_interval_seconds, source')
-      .eq('session_date', today)
-      .eq('source', 'app')
-      .in('team_id', teamIds)
-      .neq('status', 'cancelled')
-      .order('starts_at')
+    const [{ data }, { data: rosterRows }] = await Promise.all([
+      db
+        .from('sessions')
+        .select('id, team_id, type, session_date, starts_at, ends_at, location, status, checkin_interval_seconds, source')
+        .eq('session_date', today)
+        .eq('source', 'app')
+        .in('team_id', teamIds)
+        .neq('status', 'cancelled')
+        .order('starts_at'),
+      db.from('player_teams').select('teamId').in('teamId', teamIds),
+    ])
     sessions = (data || []) as SessionRow[]
+    for (const r of (rosterRows || []) as { teamId: string }[]) roster.set(r.teamId, (roster.get(r.teamId) || 0) + 1)
 
     if (sessions.length > 0) {
-      const [{ data: att }, { data: roster }] = await Promise.all([
-        db
-          .from('session_attendance')
-          .select('session_id, status')
-          .in('session_id', sessions.map((s) => s.id))
-          .in('status', ['present', 'late']),
-        db.from('player_teams').select('teamId').in('teamId', [...new Set(sessions.map((s) => s.team_id))]),
-      ])
-      for (const s of sessions) {
-        counts.set(s.id, {
-          inCount: (att || []).filter((a: { session_id: string }) => a.session_id === s.id).length,
-          roster: (roster || []).filter((r: { teamId: string }) => r.teamId === s.team_id).length,
-        })
-      }
+      const { data: att } = await db
+        .from('session_attendance')
+        .select('session_id')
+        .in('session_id', sessions.map((s) => s.id))
+        .in('status', ['present', 'late'])
+      for (const a of (att || []) as { session_id: string }[]) inCount.set(a.session_id, (inCount.get(a.session_id) || 0) + 1)
     }
   }
 
@@ -87,7 +85,7 @@ export default async function CoachTodayPage({ searchParams }: { searchParams: {
 
   return (
     <div className="mx-auto max-w-xl space-y-6 pb-24">
-      <PageHeading title="Today" subtitle="Your sessions and check-in" />
+      <PageHeading title="Today" subtitle="Show the QR. Players scan and they’re in." />
 
       {teams.length === 0 ? (
         <p className="rounded-card bg-card p-4 text-[15px] text-fp-ink-2">
@@ -118,48 +116,60 @@ export default async function CoachTodayPage({ searchParams }: { searchParams: {
             )}
           </Link>
 
-          {sessions.length > 0 ? (
+          <section className="space-y-3">
+            <h2 className="text-xs font-semibold uppercase tracking-wide text-fp-ink-3">Your teams today</h2>
             <ul className="space-y-3">
-              {sessions.map((s) => {
-                const c = counts.get(s.id)
-                const live =
-                  s.status === 'open' &&
-                  !!s.starts_at &&
-                  !!s.ends_at &&
-                  now >= new Date(s.starts_at).getTime() - 30 * 60_000 &&
-                  now <= new Date(s.ends_at).getTime()
-                return (
-                  <li key={s.id}>
+              {teams.map((t) => {
+                const teamSessions = sessions.filter((x) => x.team_id === t.id)
+                if (teamSessions.length === 0) {
+                  return (
+                    <li key={t.id} className="flex items-center justify-between gap-3 rounded-card bg-card px-4 py-3">
+                      <div className="min-w-0">
+                        <p className="truncate text-[15px] font-semibold text-fp-ink">{t.name}</p>
+                        <p className="text-sm text-fp-ink-3">No one checked in yet</p>
+                      </div>
+                      <form action={openTodaySession}>
+                        <input type="hidden" name="teamId" value={t.id} />
+                        <button className="h-10 shrink-0 rounded-xl border border-fp-line px-3 text-sm font-semibold text-fp-ink hover:bg-fp-page">
+                          Tick in by hand
+                        </button>
+                      </form>
+                    </li>
+                  )
+                }
+                return teamSessions.map((x) => (
+                  <li key={x.id}>
                     <SessionCard
-                      team={teamName.get(s.team_id || '') || 'Team'}
-                      kind={s.status === 'confirmed' ? `${typeLabels[s.type]} · Confirmed` : typeLabels[s.type]}
-                      time={formatTime(s.starts_at)}
-                      venue={s.location || 'No venue set'}
-                      checkedIn={c?.inCount}
-                      expected={c?.roster}
-                      live={live}
-                      href={`/coach/session/${s.id}`}
+                      team={t.name}
+                      kind={typeLabels[x.type]}
+                      time={x.ends_at ? `${formatTime(x.starts_at)} – ${formatTime(x.ends_at)}` : `From ${formatTime(x.starts_at)}`}
+                      venue={x.location || 'Checked in by QR'}
+                      checkedIn={inCount.get(x.id) || 0}
+                      expected={roster.get(t.id) || 0}
+                      live={x.status === 'open' && (!x.ends_at || now <= new Date(x.ends_at).getTime())}
+                      href={`/coach/session/${x.id}`}
                     />
                   </li>
-                )
+                ))
               })}
             </ul>
-          ) : (
-            <p className="rounded-card bg-card p-4 text-[15px] text-fp-ink-2">No sessions yet today.</p>
+          </section>
+
+          {searchParams.error && errors[searchParams.error] && (
+            <p className="rounded-xl bg-status-absent-bg px-3 py-2 text-sm font-semibold text-status-absent">
+              {errors[searchParams.error]}
+            </p>
           )}
 
-          <section className="rounded-card bg-card p-4">
-            <h2 className="text-lg font-bold text-fp-ink">Start a session</h2>
-            <p className="mt-1 text-sm text-fp-ink-2">
-              Check-in opens 30 minutes before the start and closes when the session ends.
+          {/* Optional: only needed to set times ahead (e.g. for late marking). */}
+          <details className="rounded-card bg-card p-4">
+            <summary className="cursor-pointer text-sm font-semibold text-fp-ink-2">Plan a session with set times (optional)</summary>
+            <p className="mt-2 text-sm text-fp-ink-2">
+              Not needed for check-in: the first scan starts today&apos;s session. Set times only if you want late
+              marking. Check-in then closes when the session ends.
             </p>
-            {searchParams.error && errors[searchParams.error] && (
-              <p className="mt-3 rounded-xl bg-status-absent-bg px-3 py-2 text-sm font-semibold text-status-absent">
-                {errors[searchParams.error]}
-              </p>
-            )}
             <StartSessionForm teams={teams} />
-          </section>
+          </details>
         </>
       )}
     </div>

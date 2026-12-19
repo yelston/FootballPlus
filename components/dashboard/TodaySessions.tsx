@@ -13,9 +13,8 @@ const typeLabels: Record<SessionRow['type'], string> = {
 }
 
 function statusOf(s: SessionRow, now: number): { label: string; className: string } {
-  if (s.status === 'confirmed') return { label: 'Confirmed', className: 'bg-secondary text-fp-ink-2' }
   const ended = s.ends_at && new Date(s.ends_at).getTime() < now
-  if (ended) return { label: 'Needs confirming', className: 'bg-status-late-bg text-status-late' }
+  if (s.status === 'confirmed' || ended) return { label: 'Finished', className: 'bg-secondary text-fp-ink-2' }
   const started = !s.starts_at || new Date(s.starts_at).getTime() - 30 * 60_000 <= now
   if (started) return { label: 'Open', className: 'bg-status-present-bg text-status-present' }
   return { label: 'Scheduled', className: 'bg-secondary text-fp-ink-2' }

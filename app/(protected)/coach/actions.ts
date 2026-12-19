@@ -50,3 +50,45 @@ export async function startSession(formData: FormData) {
   }
   redirect(`/coach/session/${data.id}`)
 }
+
+/**
+ * Hand check-in without any setup: open today's session for the team (the one a
+ * scan already started, or a new one) and go to its player list.
+ */
+export async function openTodaySession(formData: FormData) {
+  const teamId = String(formData.get('teamId') || '')
+  if (!teamId) redirect('/coach')
+
+  const db = untyped(createClient())
+  const date = todayInSingapore()
+  const { data: existing } = await db
+    .from('sessions')
+    .select('id')
+    .eq('team_id', teamId)
+    .eq('session_date', date)
+    .eq('source', 'app')
+    .neq('status', 'cancelled')
+    .order('starts_at', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+  if (existing) redirect(`/coach/session/${existing.id}`)
+
+  // Same shape as a session started by the first scan: open until the end of the day.
+  const now = new Date().toISOString()
+  const dayEnd = singaporeDateTime(date, '23:59')
+  const { data, error } = await db
+    .from('sessions')
+    .insert({
+      team_id: teamId,
+      session_date: date,
+      starts_at: now,
+      status: 'open',
+      checkin_opens_at: now,
+      checkin_closes_at: dayEnd,
+      source: 'app',
+    })
+    .select('id')
+    .single()
+  if (error || !data) redirect('/coach?error=save')
+  redirect(`/coach/session/${data.id}`)
+}

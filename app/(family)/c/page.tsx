@@ -1,5 +1,7 @@
 import Link from 'next/link'
 import { getFamily } from '@/lib/family'
+import { createClient } from '@/lib/supabase/server'
+import { untyped } from '@/lib/checkin/db'
 import { CheckInClient } from '@/components/family/CheckInClient'
 
 export default async function CheckInPage({ searchParams }: { searchParams: { k?: string } }) {
@@ -32,5 +34,12 @@ export default async function CheckInPage({ searchParams }: { searchParams: { k?
     )
   }
 
-  return <CheckInClient code={code} players={players} />
+  // Each child's teams, so a player on two teams can pick which one they're here for.
+  const { data: teamRows } = await untyped(createClient()).rpc('my_player_teams')
+  const teams: Record<string, { id: string; name: string }[]> = {}
+  for (const r of (teamRows || []) as { player_id: string; team_id: string; team_name: string }[]) {
+    ;(teams[r.player_id] ||= []).push({ id: r.team_id, name: r.team_name })
+  }
+
+  return <CheckInClient code={code} players={players} teams={teams} />
 }

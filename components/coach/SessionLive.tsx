@@ -198,21 +198,21 @@ export function SessionLive({ session, roster, initialAttendance }: Props) {
       )}
 
       {editable && (
-        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-fp-line bg-card/95 p-3 backdrop-blur md:static md:border-0 md:bg-transparent md:p-0">
-          <div className="mx-auto max-w-xl">
-            <Button className="w-full" size="lg" onClick={() => setConfirmOpen(true)}>
-              Confirm session
-            </Button>
-          </div>
+        // Scans count straight away; this only records who didn't come (optional).
+        <div className="space-y-1">
+          <Button variant="outline" className="w-full" onClick={() => setConfirmOpen(true)}>
+            Mark everyone else absent
+          </Button>
+          <p className="text-center text-xs text-fp-ink-3">Optional. Check-ins already count without this.</p>
         </div>
       )}
 
       <ConfirmDialog
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
-        title="Confirm this session?"
+        title="Mark everyone else absent?"
         description={`${inCount} of ${roster.length} checked in. Anyone not marked will be recorded as absent. You can still change it later from the team list.`}
-        confirmLabel="Confirm"
+        confirmLabel="Mark absent"
         loading={confirming}
         onConfirm={confirmSession}
       />
