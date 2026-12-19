@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { PasswordHint, MatchHint } from '@/components/auth/PasswordHint'
 import { passwordProblems } from '@/lib/password'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -110,11 +111,7 @@ export default function FamilySignupPage() {
                   autoComplete="new-password"
                   required
                 />
-                <p className="text-xs text-fp-ink-3">
-                  {password && problems.length > 0
-                    ? `Still needs ${problems.join(', ')}.`
-                    : 'At least 8 characters, with letters, numbers and a symbol.'}
-                </p>
+                <PasswordHint password={password} />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="confirm">Type it again</Label>
@@ -126,6 +123,7 @@ export default function FamilySignupPage() {
                   autoComplete="new-password"
                   required
                 />
+              <MatchHint password={password} confirm={confirm} />
               </div>
               <Button type="submit" size="lg" className="w-full" disabled={loading}>
                 {loading ? 'Creating…' : 'Create login'}
