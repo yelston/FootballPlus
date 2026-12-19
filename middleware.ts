@@ -2,6 +2,8 @@ import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
 export async function middleware(request: NextRequest) {
+  // Lets server layouts see the path (used to keep board accounts on their report pages).
+  request.headers.set('x-fp-path', request.nextUrl.pathname)
   let response = NextResponse.next({
     request: {
       headers: request.headers,

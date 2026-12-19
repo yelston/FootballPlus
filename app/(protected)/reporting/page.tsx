@@ -89,7 +89,7 @@ async function fetchStaffOpsRows(
 }
 
 export default async function ReportingPage() {
-  const user = await requireRole(['admin', 'board'])
+  const user = await requireRole(['admin']) // board: monthly report only (19 Dec)
   const canEdit = user.role === 'admin'
 
   const supabase = createClient()
