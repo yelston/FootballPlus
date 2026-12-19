@@ -101,7 +101,8 @@ export function FullScreenQr({ colour, dateLabel }: { colour: DayColour; dateLab
 
         {!failed && (
           <>
-            <p className="font-display text-4xl tracking-[0.12em] text-fp-ink">{code || '········'}</p>
+            <p className="text-[13px] text-fp-ink-2">Can&apos;t scan? Type this code</p>
+            <p className="-mt-2 font-display text-3xl tracking-[0.12em] text-fp-ink">{code || '········'}</p>
             <p className="text-[13px] text-fp-ink-2">Every team · new code in {minsLeft || '…'} min · screen stays on</p>
           </>
         )}
