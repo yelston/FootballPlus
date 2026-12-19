@@ -1,8 +1,9 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Check, ChevronDown, Copy, Loader2, Phone, Undo2, X } from 'lucide-react'
+import { CalendarDays, Check, ChevronDown, ChevronRight, Copy, Loader2, Phone, Undo2, X } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { untyped } from '@/lib/checkin/db'
 import { useToast } from '@/components/ui/toast'
@@ -78,6 +79,15 @@ export function LeagueAdmin({ league, teams, signupUrl }: { league: LeagueRow; t
           {total} of {league.teams_per_group * league.age_groups.length} teams registered
         </p>
       </div>
+
+      <Link href="/league/day" className="flex min-h-[64px] items-center gap-3 rounded-card bg-fp-ink px-5 py-3 text-white">
+        <CalendarDays className="h-5 w-5 shrink-0" />
+        <span className="flex-1">
+          <span className="block text-base font-bold">Classification round</span>
+          <span className="block text-[13px] text-white/70">Pools, fixtures, scores and final positions</span>
+        </span>
+        <ChevronRight className="h-5 w-5 shrink-0" />
+      </Link>
 
       <section className="space-y-3 rounded-card bg-card p-5">
         <h2 className="text-[17px] font-bold text-fp-ink">Team sign-up link</h2>
