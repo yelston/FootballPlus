@@ -197,14 +197,26 @@ export function SessionLive({ session, roster, initialAttendance }: Props) {
         </div>
       )}
 
-      {editable && (
-        // Scans count straight away; this only records who didn't come (optional).
+      {session.status === 'closed' ? (
+        // The session ended: absences were filled in automatically (027). One tap confirms.
         <div className="space-y-1">
-          <Button variant="outline" className="w-full" onClick={() => setConfirmOpen(true)}>
-            Mark everyone else absent
+          <Button className="w-full" size="lg" onClick={confirmSession} disabled={confirming}>
+            {confirming ? 'Confirming…' : 'Confirm session'}
           </Button>
-          <p className="text-center text-xs text-fp-ink-3">Optional. Check-ins already count without this.</p>
+          <p className="text-center text-xs text-fp-ink-3">
+            Anyone who didn&apos;t check in was marked absent when the session ended. Fix anyone above first.
+          </p>
         </div>
+      ) : (
+        editable && (
+          // Scans count straight away; this only records who didn't come (optional).
+          <div className="space-y-1">
+            <Button variant="outline" className="w-full" onClick={() => setConfirmOpen(true)}>
+              Mark everyone else absent
+            </Button>
+            <p className="text-center text-xs text-fp-ink-3">Optional. Absences are also filled in when the session ends.</p>
+          </div>
+        )
       )}
 
       <ConfirmDialog

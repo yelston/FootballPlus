@@ -9,6 +9,9 @@ import { todayColour, todayLabel } from '@/lib/checkin/colour'
 import { agoLabel, getTodayTeams } from '@/lib/checkin/today'
 import { QrCard } from '@/components/coach/QrCard'
 import { TeamRow } from '@/components/coach/TeamRow'
+import { ConfirmList } from '@/components/coach/ConfirmList'
+import { getSessionsToConfirm } from '@/lib/checkin/toConfirm'
+import { todayInSingapore } from '@/lib/checkin/time'
 
 export const dynamic = 'force-dynamic'
 
@@ -22,6 +25,8 @@ export default async function CoachHomePage() {
   if (!user) redirect('/login')
 
   const db = untyped(createClient())
+  // Backup for the scheduled job (027): fill in absences for sessions that have ended.
+  await db.rpc('close_finished_sessions')
   const [{ teams, totalIn }, { count: waitingFamilies }] = await Promise.all([
     getTodayTeams(user.id),
     db.from('family_links').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
@@ -31,6 +36,13 @@ export default async function CoachHomePage() {
   const others = teams.filter((t) => !t.mine)
   const othersIn = others.reduce((n, t) => n + t.inCount, 0)
   const colour = todayColour()
+  // Confirming belongs to the team's own staff; admins see every team.
+  const confirmTeams = user.role === 'admin' ? teams : mine
+  const toConfirm = await getSessionsToConfirm(
+    db,
+    confirmTeams.map((t) => t.id),
+    new Map(teams.map((t) => [t.id, t.name]))
+  )
 
   return (
     <div className="mx-auto flex min-h-[calc(100dvh-7rem)] max-w-md flex-col gap-3 pb-4">
@@ -43,6 +55,8 @@ export default async function CoachHomePage() {
       </div>
 
       <QrCard colour={colour} />
+
+      <ConfirmList sessions={toConfirm} today={todayInSingapore()} />
 
       {mine.length > 0 && (
         <section aria-label="My teams today" className="space-y-2">
