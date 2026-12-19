@@ -114,7 +114,7 @@ export function QrScanner() {
         }}
       >
         <label htmlFor="typed" className="text-sm font-medium text-fp-ink">
-          Or type the 8-letter code under the QR
+          Can&apos;t scan? Type the 8-letter code under the coach&apos;s QR
         </label>
         <div className="flex gap-2">
           <Input
@@ -129,7 +129,7 @@ export function QrScanner() {
             className="font-display text-xl tracking-widest"
             placeholder="ABCD2345"
           />
-          <Button type="submit">Go</Button>
+          <Button type="submit">Check in</Button>
         </div>
         {typedError && <p className="text-sm text-status-absent">That code should be 8 letters and numbers.</p>}
       </form>

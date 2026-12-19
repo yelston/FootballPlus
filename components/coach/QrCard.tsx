@@ -33,8 +33,9 @@ export function QrCard({ colour }: { colour: DayColour }) {
           </div>
           <div className="flex w-full items-center gap-3">
             <div className="min-w-0 flex-1">
-              <p className="font-display text-2xl tracking-wider text-fp-ink">{code || '········'}</p>
-              <p className="mt-0.5 text-xs text-fp-ink-2">Every team · new code in {minsLeft || '…'} min</p>
+              <p className="text-xs text-fp-ink-2">Can&apos;t scan? Type this code</p>
+              <p className="font-display text-xl tracking-wider text-fp-ink">{code || '········'}</p>
+              <p className="mt-0.5 text-xs text-fp-ink-3">Every team · new code in {minsLeft || '…'} min</p>
             </div>
             <Link
               href="/coach/qr"
