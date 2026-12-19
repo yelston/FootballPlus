@@ -11,6 +11,8 @@ import type { FamilyPlayer } from '@/lib/family'
 import { cn } from '@/lib/utils'
 
 export type PlayerTeam = { id: string; name: string; checkingIn: number }
+/** Stands in for a team id when a Champion picks study time (030). */
+export const STUDY_TIME = 'study-time'
 
 type Result = {
   result: 'ok' | 'duplicate' | 'bad_code' | 'not_allowed' | 'no_team' | 'outside_window' | 'rate_limited'
@@ -68,11 +70,10 @@ export function CheckInClient({
     const ok: Done[] = []
     const failed: string[] = []
     for (const { player, teamId } of list) {
-      const { data, error: err } = await db.rpc('check_in_team', {
-        p_code: code,
-        p_player_id: player.player_id,
-        p_team_id: teamId,
-      })
+      const { data, error: err } =
+        teamId === STUDY_TIME
+          ? await db.rpc('check_in_study', { p_code: code, p_player_id: player.player_id })
+          : await db.rpc('check_in_team', { p_code: code, p_player_id: player.player_id, p_team_id: teamId })
       const row = (Array.isArray(data) ? data[0] : data) as Result | undefined
       if (!err && row && (row.result === 'ok' || row.result === 'duplicate')) {
         ok.push({
@@ -150,8 +151,12 @@ export function CheckInClient({
     return (
       <div className="space-y-5">
         <div>
-          <h1 className="font-display text-4xl text-fp-ink">Which team today, {first(single)}?</h1>
-          <p className="mt-1 text-[15px] text-fp-ink-2">You&apos;re on two teams. Tap the one you&apos;re training with.</p>
+          <h1 className="font-display text-4xl text-fp-ink">
+            {singleTeams.some((t) => t.id === STUDY_TIME) ? 'What\u2019s on' : 'Which team'} today, {first(single)}?
+          </h1>
+          <p className="mt-1 text-[15px] text-fp-ink-2">{singleTeams.some((t) => t.id === STUDY_TIME)
+              ? 'Tap what you\u2019re here for today.'
+              : 'You\u2019re on two teams. Tap the one you\u2019re training with.'}</p>
         </div>
         <div className="space-y-3">
           {singleTeams.map((t) => (

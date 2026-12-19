@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { getFamily } from '@/lib/family'
 import { createClient } from '@/lib/supabase/server'
 import { untyped } from '@/lib/checkin/db'
-import { CheckInClient, type PlayerTeam } from '@/components/family/CheckInClient'
+import { CheckInClient, STUDY_TIME, type PlayerTeam } from '@/components/family/CheckInClient'
 import { todayColour } from '@/lib/checkin/colour'
 
 export default async function CheckInPage({ searchParams }: { searchParams: { k?: string } }) {
@@ -42,6 +42,12 @@ export default async function CheckInPage({ searchParams }: { searchParams: { k?
   const rows = v2.error ? (await db.rpc('my_player_teams')).data : v2.data
   for (const r of (rows || []) as { player_id: string; team_id: string; team_name: string; checked_in_today?: number }[]) {
     ;(teams[r.player_id] ||= []).push({ id: r.team_id, name: r.team_name, checkingIn: r.checked_in_today ?? 0 })
+  }
+
+  // Champions study time (030): only while a mentor has it open today, and only for Champions.
+  const study = await db.rpc('my_study_today')
+  for (const r of (study.error ? [] : study.data || []) as { player_id: string }[]) {
+    ;(teams[r.player_id] ||= []).push({ id: STUDY_TIME, name: 'Study time', checkingIn: 0 })
   }
 
   return <CheckInClient code={code} players={players} teams={teams} colour={todayColour()} />
