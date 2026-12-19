@@ -3,7 +3,7 @@
 
 export type SessionStatus = 'scheduled' | 'open' | 'closed' | 'confirmed' | 'cancelled'
 export type CheckinStatus = 'present' | 'late' | 'absent' | 'excused'
-export type CheckinMethod = 'qr' | 'team_list' | 'team_sheet' | 'coach_manual' | 'legacy_import'
+export type CheckinMethod = 'qr' | 'team_list' | 'team_sheet' | 'coach_manual' | 'legacy_import' | 'auto'
 
 export interface SessionRow {
   id: string
