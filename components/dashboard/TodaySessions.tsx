@@ -29,6 +29,7 @@ export async function TodaySessions({ teamIds }: { teamIds: string[] | 'all' }) 
     .eq('session_date', todayInSingapore())
     .eq('source', 'app')
     .neq('status', 'cancelled')
+    .not('team_id', 'is', null) // Champions study time (no team) stays private to mentors and admins
     .order('starts_at')
   if (teamIds !== 'all') {
     if (teamIds.length === 0) return null

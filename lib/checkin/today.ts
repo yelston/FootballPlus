@@ -39,7 +39,7 @@ export async function getTodayTeams(userId: string) {
   const [{ data: teamRows }, { data: rosterRows }, { data: sessions }] = await Promise.all([
     db.from('teams').select('id, name, mainCoachId, coachIds, staffIds, volunteerIds').order('name'),
     db.from('player_teams').select('teamId'),
-    db.from('sessions').select('id, team_id').eq('session_date', today).eq('source', 'app').neq('status', 'cancelled'),
+    db.from('sessions').select('id, team_id').eq('session_date', today).eq('source', 'app').neq('status', 'cancelled').not('team_id', 'is', null),
   ])
 
   const sessionTeam = new Map(((sessions || []) as { id: string; team_id: string }[]).map((s) => [s.id, s.team_id]))

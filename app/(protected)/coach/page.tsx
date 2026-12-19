@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { ChevronRight, Search, Users } from 'lucide-react'
+import { BookOpen, ChevronRight, Search, Users } from 'lucide-react'
 import { getCurrentUser } from '@/lib/auth'
 import { createClient } from '@/lib/supabase/server'
 import { untyped } from '@/lib/checkin/db'
@@ -29,9 +29,11 @@ export default async function CoachHomePage() {
   const db = untyped(createClient())
   // Backup for the scheduled job (027): fill in absences for sessions that have ended.
   await db.rpc('close_finished_sessions')
-  const [{ teams, totalIn }, { count: waitingFamilies }] = await Promise.all([
+  const [{ teams, totalIn }, { count: waitingFamilies }, { data: canStudy }] = await Promise.all([
     getTodayTeams(user.id),
     db.from('family_links').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+    // Champions study time link: admins and mentors only (030). Missing function = no link.
+    db.rpc('can_run_study_time'),
   ])
 
   const mine = teams.filter((t) => t.mine)
@@ -108,6 +110,14 @@ export default async function CoachHomePage() {
         >
           <Search className="h-4 w-4" /> Check player by name
         </Link>
+        {canStudy === true && (
+          <Link
+            href="/coach/study"
+            className="flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-fp-ink-2 underline underline-offset-2"
+          >
+            <BookOpen className="h-4 w-4" /> Study time
+          </Link>
+        )}
         <Link
           href="/coach/families"
           className="flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-fp-ink-2 underline underline-offset-2"

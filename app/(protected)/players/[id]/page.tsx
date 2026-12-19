@@ -5,6 +5,8 @@ import { createClient } from '@/lib/supabase/server'
 import { PlayerBackButton } from '@/components/players/PlayerBackButton'
 import { PlayerDetailActions } from '@/components/players/PlayerDetailActions'
 import { PlayerDetailTabs } from '@/components/players/PlayerDetailTabs'
+import { ChampionsPanel, type ChampionRecord } from '@/components/players/ChampionsPanel'
+import { untyped } from '@/lib/checkin/db'
 import type { PlayerDetailViewModel, LiteracySession, PlayerNote } from '@/types/player'
 import type { Database } from '@/types/database'
 
@@ -155,6 +157,30 @@ export default async function PlayerDetailPage({
     playerNotes,
   }
 
+  // Champions (029): RLS shows the row only to admins and the child's own mentor.
+  const isAdmin = user.role === 'admin'
+  const { data: champRow } = await untyped(supabase)
+    .from('player_champions')
+    .select('active, mentor_id, start_date, ended_on')
+    .eq('player_id', player.id)
+    .maybeSingle()
+  const champ = champRow as { active: boolean; mentor_id: string | null; start_date: string | null; ended_on: string | null } | null
+  const showChampions = isAdmin || !!champ
+  let staffList: { id: string; name: string }[] = []
+  if (showChampions) {
+    const { data: staffRows } = await supabase.from('users').select('id, name').order('name')
+    staffList = (staffRows || []) as { id: string; name: string }[]
+  }
+  const champion: ChampionRecord | null = champ
+    ? {
+        active: champ.active,
+        mentorId: champ.mentor_id,
+        mentorName: staffList.find((s) => s.id === champ.mentor_id)?.name || null,
+        startDate: champ.start_date,
+        endedOn: champ.ended_on,
+      }
+    : null
+
   return (
     <div>
       <PlayerDetailTabs
@@ -171,6 +197,9 @@ export default async function PlayerDetailPage({
           />
         )}
       />
+      {showChampions && (
+        <ChampionsPanel playerId={player.id} record={champion} canEdit={isAdmin} staff={staffList} />
+      )}
     </div>
   )
 }
