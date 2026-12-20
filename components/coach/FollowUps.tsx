@@ -16,8 +16,8 @@ function shortDate(date: string) {
 }
 
 /**
- * Players who missed 2 sessions in a row (brief, Phase 1). The mentor (or main coach
- * until a mentor is set) checks in with the family, then marks it done with a short note.
+ * Players who missed 2 sessions in a row (028) or said they feel low at check-in (041).
+ * The mentor (or main coach until a mentor is set) follows up, then marks it done with a short note.
  */
 export function FollowUps({ items }: { items: FollowUp[] }) {
   const db = useMemo(() => untyped(createClient()), [])
@@ -54,8 +54,16 @@ export function FollowUps({ items }: { items: FollowUp[] }) {
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-base font-bold text-fp-ink">{f.playerName}</span>
                   <span className="block text-[13px] text-fp-ink-2">
-                    Missed {f.missedCount} in a row · {f.teamName}
-                    {f.lastDate ? ` · last ${shortDate(f.lastDate)}` : ''}
+                    {f.kind === 'low_wellbeing' ? (
+                      <>
+                        Feeling low ({f.score} of 5) · {f.teamName} · {shortDate(new Date(f.createdAt).toLocaleDateString('en-CA', { timeZone: 'Asia/Singapore' }))}
+                      </>
+                    ) : (
+                      <>
+                        Missed {f.missedCount} in a row · {f.teamName}
+                        {f.lastDate ? ` · last ${shortDate(f.lastDate)}` : ''}
+                      </>
+                    )}
                   </span>
                 </span>
                 <ChevronRight className="h-[18px] w-[18px] shrink-0 text-fp-ink-3" />
@@ -115,7 +123,7 @@ export function FollowUps({ items }: { items: FollowUp[] }) {
           </li>
         ))}
       </ul>
-      <p className="px-1 text-xs text-fp-ink-3">Check in with the family, then mark it done.</p>
+      <p className="px-1 text-xs text-fp-ink-3">Have a quiet word with the player or their family, then mark it done.</p>
     </section>
   )
 }

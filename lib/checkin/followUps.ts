@@ -7,16 +7,20 @@ export interface FollowUp {
   teamName: string
   missedCount: number
   lastDate: string | null
+  /** 'low_wellbeing' (041): a 1 or 2 at check-in. */
+  kind: 'missed_sessions' | 'low_wellbeing'
+  score: number | null
+  createdAt: string
 }
 
 /**
- * Open "missed 2 sessions in a row" follow-ups (migration 028). RLS already limits
+ * Open follow-ups: missed 2 sessions in a row (028) and a low wellbeing answer (041). RLS already limits
  * the rows: the player's mentor, the team's staff, or an admin (who sees them all).
  */
 export async function getOpenFollowUps(db: ReturnType<typeof untyped>, teamNames: Map<string, string>) {
   const { data } = await db
     .from('player_alerts')
-    .select('id, player_id, team_id, missed_count, last_missed_session_id, created_at')
+    .select('*')
     .eq('status', 'open')
     .order('created_at', { ascending: false })
     .limit(20)
@@ -26,6 +30,9 @@ export async function getOpenFollowUps(db: ReturnType<typeof untyped>, teamNames
     team_id: string | null
     missed_count: number
     last_missed_session_id: string | null
+    kind?: 'missed_sessions' | 'low_wellbeing'
+    wellbeing_score?: number | null
+    created_at: string
   }[]
   if (rows.length === 0) return []
 
@@ -48,8 +55,11 @@ export async function getOpenFollowUps(db: ReturnType<typeof untyped>, teamNames
     id: r.id,
     playerId: r.player_id,
     playerName: names.get(r.player_id) || 'Player',
-    teamName: (r.team_id && teamNames.get(r.team_id)) || 'Team',
+    teamName: (r.team_id && teamNames.get(r.team_id)) || (r.kind === 'low_wellbeing' && !r.team_id ? 'Study time' : 'Team'),
     missedCount: r.missed_count,
     lastDate: r.last_missed_session_id ? dates.get(r.last_missed_session_id) || null : null,
+    kind: r.kind || 'missed_sessions',
+    score: r.wellbeing_score ?? null,
+    createdAt: r.created_at,
   }))
 }
