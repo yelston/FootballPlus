@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { Settings2 } from 'lucide-react'
+import { Settings2, Trophy } from 'lucide-react'
 import { getCurrentUser } from '@/lib/auth'
 import { createClient } from '@/lib/supabase/server'
 import { untyped } from '@/lib/checkin/db'
@@ -33,6 +33,9 @@ export default async function PointsPage() {
           <p className="text-[13px] font-semibold text-fp-ink-2">Superhero points</p>
           <h1 className="font-display text-4xl text-fp-ink md:text-5xl">Points</h1>
         </div>
+        <Link href="/points/goals" className="flex h-11 items-center gap-1.5 rounded-xl bg-card px-4 text-sm font-semibold text-fp-ink">
+          <Trophy className="h-4 w-4" /> Team goals
+        </Link>
         {user.role === 'admin' && (
           <Link href="/points/settings" className="flex h-11 items-center gap-1.5 rounded-xl bg-card px-4 text-sm font-semibold text-fp-ink">
             <Settings2 className="h-4 w-4" /> Point values
