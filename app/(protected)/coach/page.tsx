@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { BookOpen, ChevronRight, NotebookPen, Search, Star, Users } from 'lucide-react'
+import { BookOpen, ChevronRight, NotebookPen, Search, Star, Target, Users } from 'lucide-react'
 import { getCurrentUser } from '@/lib/auth'
 import { createClient } from '@/lib/supabase/server'
 import { untyped } from '@/lib/checkin/db'
@@ -36,7 +36,12 @@ export default async function CoachHomePage() {
     db.rpc('can_run_study_time'),
   ])
   // Coach reviews due on my teams (035). Missing function = no link.
-  const { data: reviewRows } = await db.rpc('review_status')
+  const [{ data: reviewRows }, { data: challengeRows }] = await Promise.all([
+    db.rpc('review_status'),
+    // Players on my teams waiting to show a home skill challenge (039). Missing function = 0.
+    db.rpc('challenges_waiting'),
+  ])
+  const challengesWaiting = ((challengeRows || []) as unknown[]).length
   const reviewsDue = new Set(
     ((reviewRows || []) as { player_id: string; my_team: boolean; due: boolean }[])
       .filter((r) => r.my_team && r.due)
@@ -141,6 +146,15 @@ export default async function CoachHomePage() {
           className="flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-fp-ink-2 underline underline-offset-2"
         >
           <Star className="h-4 w-4" /> Points
+        </Link>
+        <Link
+          href="/challenges"
+          className="flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-fp-ink-2 underline underline-offset-2"
+        >
+          <Target className="h-4 w-4" /> Challenges
+          {challengesWaiting > 0 && (
+            <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-white no-underline">{challengesWaiting} to see</span>
+          )}
         </Link>
         <Link
           href="/reviews"

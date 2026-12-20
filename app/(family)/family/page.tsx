@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { QrCode, Plus, Lock, ChevronRight, Star } from 'lucide-react'
+import { QrCode, Plus, Lock, ChevronRight, Star, Target } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { untyped } from '@/lib/checkin/db'
 import { fmt, type TeamGoal } from '@/lib/points'
@@ -18,12 +18,19 @@ export default async function FamilyHomePage() {
   // Superhero points (036). Missing function = no points shown.
   const db = untyped(createClient())
   const totals = new Map<string, number>()
+  // Home skill challenges (039) still to show the coach. Missing function = no section.
+  const toTry = new Map<string, number>()
   await Promise.all(
     players.map(async (p) => {
-      const { data } = await db.rpc('player_points', { p_player_id: p.player_id })
+      const [{ data }, { data: ch }] = await Promise.all([
+        db.rpc('player_points', { p_player_id: p.player_id }),
+        db.rpc('family_challenges', { p_player_id: p.player_id }),
+      ])
       if (data) totals.set(p.player_id, (data as { total: number }).total)
+      if (ch) toTry.set(p.player_id, (ch as { status: string }[]).filter((c) => c.status !== 'checked').length)
     })
   )
+  const challengeKids = players.filter((p) => (toTry.get(p.player_id) || 0) > 0)
   // Team goals (037) for the children's teams and the whole club.
   const { data: goalRows } = await db.rpc('team_goals_progress')
   const goals = (goalRows || []) as TeamGoal[]
@@ -69,6 +76,26 @@ export default async function FamilyHomePage() {
                       <ChevronRight className="h-4 w-4 text-fp-ink-3" />
                     </span>
                   )}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {challengeKids.length > 0 && (
+        <section>
+          <h2 className="mb-2 px-1 text-xs font-semibold uppercase tracking-wide text-fp-ink-3">Skill challenges</h2>
+          <ul className="divide-y divide-fp-line overflow-hidden rounded-card bg-card">
+            {challengeKids.map((p) => (
+              <li key={p.player_id}>
+                <Link href={`/family/challenges/${p.player_id}`} className="flex min-h-[64px] items-center gap-3 px-4 py-3">
+                  <Target className="h-5 w-5 shrink-0 text-primary" />
+                  <span className="min-w-0 flex-1 truncate text-[15px] font-semibold text-fp-ink">
+                    {challengeKids.length > 1 ? `${playerName(p)}: ` : ''}
+                    {toTry.get(p.player_id)} to try at home
+                  </span>
+                  <ChevronRight className="h-4 w-4 text-fp-ink-3" />
                 </Link>
               </li>
             ))}
