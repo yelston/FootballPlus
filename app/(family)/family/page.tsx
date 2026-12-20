@@ -1,10 +1,11 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { QrCode, Plus, Lock, ChevronRight, Star, Target } from 'lucide-react'
+import { QrCode, Plus, Lock, ChevronRight, Star, Target, ClipboardList } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { untyped } from '@/lib/checkin/db'
 import { fmt, type TeamGoal } from '@/lib/points'
 import { GoalCard } from '@/components/points/GoalCard'
+import type { FamilySurvey } from '@/lib/surveys'
 import { getFamily, getParentMode, playerName } from '@/lib/family'
 import { StatusChip } from '@/components/fp'
 
@@ -34,6 +35,9 @@ export default async function FamilyHomePage() {
   // Team goals (037) for the children's teams and the whole club.
   const { data: goalRows } = await db.rpc('team_goals_progress')
   const goals = (goalRows || []) as TeamGoal[]
+  // Open surveys still to answer (040). Missing function = none.
+  const { data: surveyRows } = await db.rpc('family_surveys')
+  const surveys = ((surveyRows || []) as FamilySurvey[]).filter((s) => !s.answered)
 
   return (
     <div className="space-y-6">
@@ -76,6 +80,28 @@ export default async function FamilyHomePage() {
                       <ChevronRight className="h-4 w-4 text-fp-ink-3" />
                     </span>
                   )}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {surveys.length > 0 && (
+        <section>
+          <h2 className="mb-2 px-1 text-xs font-semibold uppercase tracking-wide text-fp-ink-3">Surveys</h2>
+          <ul className="divide-y divide-fp-line overflow-hidden rounded-card bg-card">
+            {surveys.map((s) => (
+              <li key={`${s.survey_id}:${s.player_id}`}>
+                <Link href={`/family/surveys/${s.survey_id}/${s.player_id}`} className="flex min-h-[64px] items-center gap-3 px-4 py-3">
+                  <ClipboardList className="h-5 w-5 shrink-0 text-primary" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[15px] font-semibold text-fp-ink">{s.title}</span>
+                    <span className="block truncate text-sm text-fp-ink-2">
+                      {s.answer_as === 'parent' ? `For a parent, about ${s.preferred_name || s.first_name}` : `For ${s.preferred_name || s.first_name}`} · {s.question_count} questions
+                    </span>
+                  </span>
+                  <ChevronRight className="h-4 w-4 text-fp-ink-3" />
                 </Link>
               </li>
             ))}
