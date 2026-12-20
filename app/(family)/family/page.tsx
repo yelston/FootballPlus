@@ -1,11 +1,13 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { QrCode, Plus, Lock, ChevronRight, Star, Target, ClipboardList } from 'lucide-react'
+import { QrCode, Plus, Lock, ChevronRight, Star, Target, ClipboardList, CalendarDays, Trophy } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { untyped } from '@/lib/checkin/db'
 import { fmt, type TeamGoal } from '@/lib/points'
 import { GoalCard } from '@/components/points/GoalCard'
 import type { FamilySurvey } from '@/lib/surveys'
+import { dayLabel, itemTitle, reasonLabel, timeRange, type FamilyItem } from '@/lib/schedule'
+import { todayInSingapore } from '@/lib/checkin/time'
 import { getFamily, getParentMode, playerName } from '@/lib/family'
 import { StatusChip } from '@/components/fp'
 
@@ -38,6 +40,15 @@ export default async function FamilyHomePage() {
   // Open surveys still to answer (040). Missing function = none.
   const { data: surveyRows } = await db.rpc('family_surveys')
   const surveys = ((surveyRows || []) as FamilySurvey[]).filter((s) => !s.answered)
+  // Coming up (043): the next session per child and the next match. Missing function = none.
+  const { data: upcomingRows } = await db.rpc('family_upcoming', { p_days: 21 })
+  const upcoming = ((upcomingRows || []) as FamilyItem[]).filter((i) => !i.cancelled)
+  const today = todayInSingapore()
+  const nextPerChild = players
+    .map((p) => upcoming.find((i) => i.player_id === p.player_id))
+    .filter((i): i is FamilyItem => !!i)
+  const nextMatch = upcoming.find((i) => i.kind === 'match' && !nextPerChild.includes(i))
+  const coming = nextMatch ? [...nextPerChild, nextMatch] : nextPerChild
 
   return (
     <div className="space-y-6">
@@ -55,6 +66,32 @@ export default async function FamilyHomePage() {
           <span className="font-display text-4xl leading-none">Scan to check in</span>
           <span className="text-sm font-medium opacity-90">Point at the QR on your coach&apos;s phone</span>
         </Link>
+      )}
+
+      {coming.length > 0 && (
+        <section>
+          <h2 className="mb-2 px-1 text-xs font-semibold uppercase tracking-wide text-fp-ink-3">Coming up</h2>
+          <ul className="divide-y divide-fp-line overflow-hidden rounded-card bg-card">
+            {coming.map((i) => (
+              <li key={`${i.player_id}:${i.item_date}:${i.kind}:${i.starts_at}`}>
+                <Link href="/family/schedule" className="flex min-h-[64px] items-center gap-3 px-4 py-3">
+                  {i.kind === 'match' ? <Trophy className="h-5 w-5 shrink-0 text-primary" /> : <CalendarDays className="h-5 w-5 shrink-0 text-primary" />}
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[15px] font-semibold text-fp-ink">
+                      {dayLabel(i.item_date, today)} · {itemTitle(i)}
+                    </span>
+                    <span className="block truncate text-sm text-fp-ink-2">
+                      {i.absence_reason
+                        ? `${i.preferred_name || i.first_name} can't come · ${reasonLabel[i.absence_reason]}`
+                        : [players.length > 1 ? i.preferred_name || i.first_name : null, timeRange(i.starts_at, i.ends_at), i.location].filter(Boolean).join(' · ')}
+                    </span>
+                  </span>
+                  <ChevronRight className="h-4 w-4 text-fp-ink-3" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       {players.length > 0 && (
