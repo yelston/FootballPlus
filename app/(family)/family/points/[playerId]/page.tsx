@@ -19,7 +19,7 @@ export default async function FamilyPointsPage({ params }: { params: { playerId:
       <Link href="/family" className="inline-flex items-center gap-1 text-sm font-semibold text-fp-ink-2">
         <ChevronLeft className="h-4 w-4" /> Home
       </Link>
-      <PointsHistory data={data as PlayerPoints} name={playerName(p)} />
+      <PointsHistory data={data as PlayerPoints} name={playerName(p)} rewardsHref={`/family/rewards/${p.player_id}`} />
     </div>
   )
 }
