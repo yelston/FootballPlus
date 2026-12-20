@@ -45,3 +45,18 @@ export const fmt = (n: number) => new Intl.NumberFormat('en-SG').format(n)
 export function shortDate(d: string) {
   return new Intl.DateTimeFormat('en-SG', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${d}T00:00:00Z`))
 }
+
+export interface TeamGoal {
+  id: string
+  team_id: string | null
+  team_name: string | null
+  title: string
+  reward: string | null
+  target_points: number
+  points: number
+  starts_on: string
+  ends_on: string | null
+  status: 'active' | 'achieved' | 'cancelled'
+  achieved_on: string | null
+  can_change: boolean
+}

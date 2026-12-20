@@ -3,7 +3,8 @@ import { redirect } from 'next/navigation'
 import { QrCode, Plus, Lock, ChevronRight, Star } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { untyped } from '@/lib/checkin/db'
-import { fmt } from '@/lib/points'
+import { fmt, type TeamGoal } from '@/lib/points'
+import { GoalCard } from '@/components/points/GoalCard'
 import { getFamily, getParentMode, playerName } from '@/lib/family'
 import { StatusChip } from '@/components/fp'
 
@@ -23,6 +24,9 @@ export default async function FamilyHomePage() {
       if (data) totals.set(p.player_id, (data as { total: number }).total)
     })
   )
+  // Team goals (037) for the children's teams and the whole club.
+  const { data: goalRows } = await db.rpc('team_goals_progress')
+  const goals = (goalRows || []) as TeamGoal[]
 
   return (
     <div className="space-y-6">
@@ -69,6 +73,15 @@ export default async function FamilyHomePage() {
               </li>
             ))}
           </ul>
+        </section>
+      )}
+
+      {goals.length > 0 && (
+        <section className="space-y-2">
+          <h2 className="px-1 text-xs font-semibold uppercase tracking-wide text-fp-ink-3">Team goals</h2>
+          {goals.map((g) => (
+            <GoalCard key={g.id} goal={g} />
+          ))}
         </section>
       )}
 
