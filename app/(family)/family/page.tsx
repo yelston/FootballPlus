@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { QrCode, Plus, Lock, ChevronRight, Star, Target, ClipboardList, CalendarDays, Trophy } from 'lucide-react'
+import { QrCode, Plus, Lock, ChevronRight, Star, Target, ClipboardList, CalendarDays, Trophy, BookHeart } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { untyped } from '@/lib/checkin/db'
 import { fmt, type TeamGoal } from '@/lib/points'
@@ -11,6 +11,7 @@ import { todayInSingapore } from '@/lib/checkin/time'
 import { getFamily, getParentMode, playerName } from '@/lib/family'
 import { StatusChip } from '@/components/fp'
 import { RemindersPrompt } from '@/components/push/RemindersPrompt'
+import { groupFamilyStories, type FamilyStoryRow } from '@/lib/stories'
 
 export default async function FamilyHomePage() {
   const [{ players, links, isStaff }, parent] = await Promise.all([getFamily(), getParentMode()])
@@ -50,6 +51,10 @@ export default async function FamilyHomePage() {
     .filter((i): i is FamilyItem => !!i)
   const nextMatch = upcoming.find((i) => i.kind === 'match' && !nextPerChild.includes(i))
   const coming = nextMatch ? [...nextPerChild, nextMatch] : nextPerChild
+  // Value stories (045): the newest one not everyone has read. Missing function = none.
+  const { data: storyRows } = await db.rpc('family_stories')
+  const stories = groupFamilyStories((storyRows || []) as FamilyStoryRow[])
+  const nextStory = stories.find((s) => s.kids.some((k) => !k.done))
 
   return (
     <div className="space-y-6">
@@ -146,6 +151,20 @@ export default async function FamilyHomePage() {
               </li>
             ))}
           </ul>
+        </section>
+      )}
+
+      {stories.length > 0 && (
+        <section>
+          <h2 className="mb-2 px-1 text-xs font-semibold uppercase tracking-wide text-fp-ink-3">Stories</h2>
+          <Link href={nextStory ? `/family/stories/${nextStory.story_id}` : '/family/stories'} className="flex min-h-[64px] items-center gap-3 rounded-card bg-card px-4 py-3">
+            <BookHeart className="h-5 w-5 shrink-0 text-primary" />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[15px] font-semibold text-fp-ink">{nextStory ? nextStory.title : 'All read. Well done!'}</span>
+              <span className="block truncate text-sm text-fp-ink-2">{nextStory ? [nextStory.value_tag, 'Read it together'].filter(Boolean).join(' · ') : 'See all stories'}</span>
+            </span>
+            <ChevronRight className="h-4 w-4 text-fp-ink-3" />
+          </Link>
         </section>
       )}
 
