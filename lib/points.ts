@@ -24,6 +24,8 @@ export interface PlayerPoints {
   earlier: number
   earned: number
   total: number
+  spent?: number
+  balance?: number
   recent: PointAward[]
 }
 
@@ -59,4 +61,35 @@ export interface TeamGoal {
   status: 'active' | 'achieved' | 'cancelled'
   achieved_on: string | null
   can_change: boolean
+}
+
+export interface Reward {
+  id: string
+  title: string
+  description: string | null
+  sponsor: string | null
+  cost: number
+  stock: number | null
+  active: boolean
+}
+
+export interface RewardRequest {
+  id: string
+  reward_id: string
+  reward_title: string
+  player_id: string
+  player_name: string
+  cost: number
+  status: 'requested' | 'approved' | 'given' | 'declined' | 'cancelled'
+  note: string | null
+  created_at: string
+  given_at: string | null
+}
+
+export const requestLabel: Record<RewardRequest['status'], string> = {
+  requested: 'Waiting for staff',
+  approved: 'Approved, to collect',
+  given: 'Collected',
+  declined: 'Declined, points back',
+  cancelled: 'Cancelled, points back',
 }

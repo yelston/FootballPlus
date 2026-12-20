@@ -2,14 +2,15 @@
 
 import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Star, X } from 'lucide-react'
+import Link from 'next/link'
+import { ChevronRight, Gift, Star, X } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { untyped } from '@/lib/checkin/db'
 import { useToast } from '@/components/ui/toast'
 import { fmt, shortDate, type PlayerPoints } from '@/lib/points'
 
 /** Big total, then recent awards. Staff who gave points by hand (or admins) can take them back. */
-export function PointsHistory({ data, name }: { data: PlayerPoints; name: string }) {
+export function PointsHistory({ data, name, rewardsHref }: { data: PlayerPoints; name: string; rewardsHref?: string }) {
   const db = useMemo(() => untyped(createClient()), [])
   const router = useRouter()
   const toast = useToast()
@@ -31,12 +32,25 @@ export function PointsHistory({ data, name }: { data: PlayerPoints; name: string
         <p className="flex items-center gap-2 font-display text-6xl leading-none">
           <Star className="h-10 w-10 fill-[#FFC93C] text-[#FFC93C]" /> {fmt(data.total)}
         </p>
+        {data.balance !== undefined && (data.spent || 0) > 0 && (
+          <p className="mt-2 text-[15px] font-semibold text-white">
+            {fmt(data.balance)} left to spend · {fmt(data.spent || 0)} spent on rewards
+          </p>
+        )}
         {data.earlier > 0 && (
           <p className="mt-2 text-[13px] text-white/70">
             {fmt(data.earlier)} earlier points from before the app, plus {fmt(data.earned)} earned in the app
           </p>
         )}
       </section>
+      {rewardsHref && (
+        <Link href={rewardsHref} className="flex min-h-[56px] items-center gap-3 rounded-card bg-card px-4 py-3">
+          <Gift className="h-5 w-5 text-primary" />
+          <span className="flex-1 text-[15px] font-bold text-fp-ink">Rewards</span>
+          <span className="text-sm text-fp-ink-2">Spend points</span>
+          <ChevronRight className="h-4 w-4 text-fp-ink-3" />
+        </Link>
+      )}
       <section className="rounded-card bg-card">
         <h2 className="px-4 pt-4 text-xs font-bold uppercase tracking-wide text-fp-ink-3">Latest</h2>
         {data.recent.length === 0 ? (

@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { Settings2, Trophy } from 'lucide-react'
+import { Gift, Settings2, Trophy } from 'lucide-react'
 import { getCurrentUser } from '@/lib/auth'
 import { createClient } from '@/lib/supabase/server'
 import { untyped } from '@/lib/checkin/db'
@@ -28,11 +28,14 @@ export default async function PointsPage() {
   }
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <div className="flex items-end gap-2">
+      <div className="flex flex-wrap items-end gap-2">
         <div className="flex-1">
           <p className="text-[13px] font-semibold text-fp-ink-2">Superhero points</p>
           <h1 className="font-display text-4xl text-fp-ink md:text-5xl">Points</h1>
         </div>
+        <Link href="/points/rewards" className="flex h-11 items-center gap-1.5 rounded-xl bg-card px-4 text-sm font-semibold text-fp-ink">
+          <Gift className="h-4 w-4" /> Rewards
+        </Link>
         <Link href="/points/goals" className="flex h-11 items-center gap-1.5 rounded-xl bg-card px-4 text-sm font-semibold text-fp-ink">
           <Trophy className="h-4 w-4" /> Team goals
         </Link>
