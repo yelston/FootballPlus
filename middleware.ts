@@ -70,7 +70,8 @@ export async function middleware(request: NextRequest) {
     path.startsWith('/forgot-password') ||
     path.startsWith('/reset-password') ||
     path.startsWith('/auth/callback') ||
-    path.startsWith('/cfl/') // public league sign-up for outside clubs (033)
+    path.startsWith('/cfl/') || // public league sign-up for outside clubs (033)
+    path === '/api/push/send' // called by the database to send reminders (044)
 
   // If there's an auth error or no user, treat as unauthenticated
   const isAuthenticated = user && !authError
@@ -107,6 +108,6 @@ export const config = {
      * - favicon.ico (favicon file)
      * - public folder
      */
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|sw\\.js|manifest\\.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
   ],
 }

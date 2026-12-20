@@ -14,6 +14,7 @@ import {
   ClipboardCheck,
   Award,
   CalendarDays,
+  Bell,
   UserCircle,
   UsersRound,
   Calendar,
@@ -36,6 +37,7 @@ import {
 } from 'lucide-react'
 import { useSidebar } from './SidebarContext'
 import { createClient } from '@/lib/supabase/client'
+import { forgetThisPhone } from '@/lib/push'
 import { useRouter } from 'next/navigation'
 import type { UserRole } from '@/lib/auth'
 
@@ -63,6 +65,7 @@ const navigationGroups: NavigationGroup[] = [
       { name: 'Players', href: '/players', icon: UserCircle, roles: STAFF },
       { name: 'Teams', href: '/teams', icon: UsersRound, roles: STAFF },
       { name: 'Schedule', href: '/schedule', icon: CalendarDays, roles: STAFF },
+      { name: 'Reminders', href: '/reminders', icon: Bell, roles: STAFF },
       { name: 'Reviews', href: '/reviews', icon: NotebookPen, roles: STAFF },
       { name: 'Points', href: '/points', icon: Star, roles: STAFF },
       { name: 'Challenges', href: '/challenges', icon: Target, roles: STAFF },
@@ -103,6 +106,7 @@ export function Sidebar({ userRole }: SidebarProps) {
 
   const handleLogout = async () => {
     const supabase = createClient()
+    await forgetThisPhone((fn, args) => supabase.rpc(fn as never, args as never))
     await supabase.auth.signOut()
     router.push('/login')
     router.refresh()

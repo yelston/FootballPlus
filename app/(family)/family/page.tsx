@@ -10,6 +10,7 @@ import { dayLabel, itemTitle, reasonLabel, timeRange, type FamilyItem } from '@/
 import { todayInSingapore } from '@/lib/checkin/time'
 import { getFamily, getParentMode, playerName } from '@/lib/family'
 import { StatusChip } from '@/components/fp'
+import { RemindersPrompt } from '@/components/push/RemindersPrompt'
 
 export default async function FamilyHomePage() {
   const [{ players, links, isStaff }, parent] = await Promise.all([getFamily(), getParentMode()])
@@ -67,6 +68,8 @@ export default async function FamilyHomePage() {
           <span className="text-sm font-medium opacity-90">Point at the QR on your coach&apos;s phone</span>
         </Link>
       )}
+
+      {players.length > 0 && <RemindersPrompt href="/family/reminders" />}
 
       {coming.length > 0 && (
         <section>

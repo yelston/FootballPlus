@@ -1,4 +1,4 @@
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import localFont from "next/font/local"
 import "./globals.css"
 
@@ -26,7 +26,19 @@ export const metadata: Metadata = {
   description: "Youth Soccer Academy Management Platform",
   icons: {
     icon: "/images/logo/FP%20Logo.png",
+    apple: "/icons/apple-touch-icon.png",
   },
+  // Installable to the Home Screen; iPhones only allow web push for Home Screen apps.
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    title: "Football Plus",
+    statusBarStyle: "default",
+  },
+}
+
+export const viewport: Viewport = {
+  themeColor: "#111111",
 }
 
 export default function RootLayout({
