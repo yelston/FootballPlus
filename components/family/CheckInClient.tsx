@@ -9,19 +9,21 @@ import type { DayColour } from '@/lib/checkin/colour'
 import { FP_TIME_ZONE, formatTime } from '@/lib/checkin/time'
 import type { FamilyPlayer } from '@/lib/family'
 import { cn } from '@/lib/utils'
+import { WellbeingAsk } from '@/components/wellbeing/WellbeingAsk'
 
 export type PlayerTeam = { id: string; name: string; checkingIn: number }
 /** Stands in for a team id when a Champion picks study time (030). */
 export const STUDY_TIME = 'study-time'
 
 type Result = {
+  session_id: string | null
   result: 'ok' | 'duplicate' | 'bad_code' | 'not_allowed' | 'no_team' | 'outside_window' | 'rate_limited'
   team_name: string | null
   checkin_status: 'present' | 'late' | null
   checked_in_at: string | null
 }
 
-type Done = { name: string; team: string; at: string | null; already: boolean }
+type Done = { name: string; team: string; at: string | null; already: boolean; playerId: string; sessionId: string | null; first: string }
 
 const ASK = 'Ask your coach to check you in.'
 const messages: Record<Exclude<Result['result'], 'ok' | 'duplicate'>, string> = {
@@ -81,6 +83,9 @@ export function CheckInClient({
           team: row.team_name || teams[player.player_id]?.find((t) => t.id === teamId)?.name || '',
           at: row.checked_in_at,
           already: row.result === 'duplicate',
+          playerId: player.player_id,
+          sessionId: row.session_id,
+          first: first(player),
         })
       } else {
         const msg = row && row.result in messages ? messages[row.result as keyof typeof messages] : messages.bad_code
@@ -281,7 +286,8 @@ function YoureIn({ done, colour }: { done: Done[]; colour: DayColour }) {
   const date = new Intl.DateTimeFormat('en-SG', { timeZone: FP_TIME_ZONE, weekday: 'long', day: 'numeric', month: 'short' }).format(now)
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-5 px-6 text-center text-white" style={{ background: colour.hex }}>
+    <div className="fixed inset-0 z-50 overflow-y-auto text-center text-white" style={{ background: colour.hex }}>
+      <div className="flex min-h-full flex-col items-center justify-center gap-5 px-6 py-8">
       <span className="flex h-24 w-24 items-center justify-center rounded-full bg-white" style={{ color: colour.hex }}>
         <Check className="h-14 w-14" strokeWidth={3} />
       </span>
@@ -303,10 +309,16 @@ function YoureIn({ done, colour }: { done: Done[]; colour: DayColour }) {
           {date} · Today&apos;s colour · {colour.name}
         </p>
       </div>
+      <WellbeingAsk
+        players={done
+          .filter((d): d is Done & { sessionId: string } => !!d.sessionId)
+          .map((d) => ({ playerId: d.playerId, sessionId: d.sessionId, name: d.first }))}
+      />
       <p className="max-w-xs text-sm opacity-90">Show this to your coach if they ask.</p>
       <Link href="/family" className="mt-2 flex h-14 w-full max-w-xs items-center justify-center rounded-[18px] bg-white text-lg font-bold" style={{ color: colour.hex }}>
         Done
       </Link>
+      </div>
     </div>
   )
 }
