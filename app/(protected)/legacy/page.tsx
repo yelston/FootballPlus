@@ -6,6 +6,8 @@ const tools = [
   { href: '/legacy/funding-register', name: 'Funding register', note: 'Grants and their KPIs.' },
   { href: '/legacy/coaching', name: 'Coaching documents', note: 'Uploaded coaching files.' },
   { href: '/legacy/staff', name: 'Staff timesheets and costing', note: 'Hours and labour costs.' },
+  { href: '/legacy/literacy', name: 'Literacy report', note: 'Reading levels and literacy sessions (was a tab in Reports).' },
+  { href: '/legacy/staff-metrics', name: 'Staff weekly metrics', note: 'Weekly staff numbers (was a tab in Reports).' },
   { href: '/legacy/positions', name: 'Positions', note: 'Playing positions list.' },
   { href: '/legacy/house', name: 'Houses', note: 'House groups.' },
 ]
