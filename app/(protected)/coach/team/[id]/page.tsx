@@ -8,6 +8,7 @@ import { formatTime, todayInSingapore } from '@/lib/checkin/time'
 import type { RosterPlayer } from '@/lib/checkin/types'
 import { TeamCheckIn } from '@/components/coach/TeamCheckIn'
 import { loadTeamIns } from '@/lib/checkin/teamIns'
+import { reasonLabel, type AbsenceReason } from '@/lib/schedule'
 
 export const dynamic = 'force-dynamic'
 
@@ -31,6 +32,9 @@ export default async function TeamTodayPage({ params }: { params: { id: string }
     db.rpc('can_help_check_in', { p_team_id: params.id }),
     loadTeamIns(db, params.id),
   ])
+  // "Can't come" from parents today (043). Missing function = none.
+  const { data: noticeRows } = await db.rpc('team_absence_notices', { p_team_id: params.id })
+  const notices = (noticeRows || []) as { player_id: string; first_name: string; last_name: string; preferred_name: string | null; reason: AbsenceReason; note: string | null }[]
   if (!team) notFound()
 
   const roster = ((links || []) as { players: RosterPlayer | RosterPlayer[] | null }[])
@@ -57,6 +61,24 @@ export default async function TeamTodayPage({ params }: { params: { id: string }
           <span className="text-xl text-fp-ink-3">/{roster.length}</span>
         </p>
       </div>
+      {notices.length > 0 && (
+        <section className="rounded-[18px] bg-status-excused-bg p-4">
+          <h2 className="text-xs font-bold uppercase tracking-wide text-status-excused">Can&apos;t come today · {notices.length}</h2>
+          <ul className="mt-2 space-y-1">
+            {notices.map((n) => (
+              <li key={n.player_id} className="text-[15px] text-fp-ink">
+                <span className="font-semibold">
+                  {n.preferred_name || n.first_name} {n.last_name}
+                </span>
+                {' · '}
+                {reasonLabel[n.reason]}
+                {n.note && <span className="text-fp-ink-2"> · {n.note}</span>}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-xs text-fp-ink-2">From their parents. They&apos;ll be marked excused, not absent.</p>
+        </section>
+      )}
       <TeamCheckIn teamId={params.id} roster={roster} initialIns={ins || []} canHelp={canHelp !== false} />
     </div>
   )
