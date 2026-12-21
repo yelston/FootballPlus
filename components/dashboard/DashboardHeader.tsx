@@ -33,7 +33,7 @@ export function DashboardHeader({ userName, preset, onPresetChange, loading }: D
           {new Intl.DateTimeFormat('en-SG', { timeZone: 'Asia/Singapore', weekday: 'short', day: 'numeric', month: 'short' }).format(new Date())}
           {' · '}Welcome back, {userName}
         </p>
-        <h1 className="mt-1 font-display text-4xl text-fp-ink md:text-[44px]">Dashboard</h1>
+        <h1 className="mt-1 font-display text-4xl text-fp-ink md:text-[44px]">Home</h1>
       </div>
       <div className="flex flex-col items-start gap-1 sm:items-end sm:mt-1">
         <div className="flex items-center gap-2">

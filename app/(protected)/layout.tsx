@@ -1,10 +1,15 @@
 import { Sidebar } from '@/components/layout/Sidebar'
-import { SidebarProvider, SidebarTrigger, SidebarAwareMain } from '@/components/layout/SidebarContext'
+import { BoardTopBar, PhoneTabBar } from '@/components/layout/PhoneNav'
+import { SidebarProvider, SidebarAwareMain } from '@/components/layout/SidebarContext'
 import { ToastProvider } from '@/components/ui/toast'
 import { getCurrentUser } from '@/lib/auth'
+import type { Viewport } from 'next'
 import { redirect } from 'next/navigation'
 import { headers } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
+
+// Lets the phone tab bar reach the bottom edge and pad itself above the iPhone home bar.
+export const viewport: Viewport = { themeColor: '#111111', viewportFit: 'cover' }
 
 export default async function ProtectedLayout({
   children,
@@ -30,18 +35,20 @@ export default async function ProtectedLayout({
     if (!path.startsWith('/reporting/monthly') && !path.startsWith('/profile')) redirect('/reporting/monthly')
   }
 
+  const isBoard = user.role === 'board'
+
   return (
     <ToastProvider>
-      <SidebarProvider>
+      <SidebarProvider showCounts={!isBoard}>
         <div className="flex min-h-screen bg-fp-page">
           <Sidebar userRole={user.role} />
           <SidebarAwareMain>
-            <div className="sticky top-0 z-30 flex h-14 items-center gap-2 bg-fp-ink px-2 text-white lg:hidden print:hidden">
-              <SidebarTrigger className="bg-transparent text-white hover:bg-white/10 hover:text-white" />
-              <span className="font-display text-xl">Football Plus</span>
+            {isBoard && <BoardTopBar />}
+            <div className="mx-auto max-w-[1200px] pb-[calc(5.5rem+env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-4 lg:px-10 lg:py-8 print:pb-0">
+              {children}
             </div>
-            <div className="mx-auto max-w-[1200px] p-4 pt-4 lg:px-10 lg:py-8">{children}</div>
           </SidebarAwareMain>
+          {!isBoard && <PhoneTabBar userRole={user.role} />}
         </div>
       </SidebarProvider>
     </ToastProvider>

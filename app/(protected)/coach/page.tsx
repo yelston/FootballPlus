@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { BookOpen, CalendarDays, ChevronRight, NotebookPen, Search, Star, Target, Users } from 'lucide-react'
+import { BookOpen, ChevronRight, Search } from 'lucide-react'
 import { getCurrentUser } from '@/lib/auth'
 import { createClient } from '@/lib/supabase/server'
 import { untyped } from '@/lib/checkin/db'
@@ -20,7 +20,7 @@ export const dynamic = 'force-dynamic'
 /**
  * Coach home (check-in v2, approved 19 Dec 2026): the one QR is the focus, then
  * my teams, then everyone else folded into one line. Checking a player in by name
- * is rare, so it's a small link at the bottom.
+ * is rare, so it's a small link at the bottom. Other screens live in the menu.
  */
 export default async function CoachHomePage() {
   const user = await getCurrentUser()
@@ -29,24 +29,11 @@ export default async function CoachHomePage() {
   const db = untyped(createClient())
   // Backup for the scheduled job (027): fill in absences for sessions that have ended.
   await db.rpc('close_finished_sessions')
-  const [{ teams, totalIn }, { count: waitingFamilies }, { data: canStudy }] = await Promise.all([
+  const [{ teams, totalIn }, { data: canStudy }] = await Promise.all([
     getTodayTeams(user.id),
-    db.from('family_links').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
     // Champions study time link: admins and mentors only (030). Missing function = no link.
     db.rpc('can_run_study_time'),
   ])
-  // Coach reviews due on my teams (035). Missing function = no link.
-  const [{ data: reviewRows }, { data: challengeRows }] = await Promise.all([
-    db.rpc('review_status'),
-    // Players on my teams waiting to show a home skill challenge (039). Missing function = 0.
-    db.rpc('challenges_waiting'),
-  ])
-  const challengesWaiting = ((challengeRows || []) as unknown[]).length
-  const reviewsDue = new Set(
-    ((reviewRows || []) as { player_id: string; my_team: boolean; due: boolean }[])
-      .filter((r) => r.my_team && r.due)
-      .map((r) => r.player_id)
-  ).size
 
   const mine = teams.filter((t) => t.mine)
   const others = teams.filter((t) => !t.mine)
@@ -66,7 +53,7 @@ export default async function CoachHomePage() {
   ])
 
   return (
-    <div className="mx-auto flex min-h-[calc(100dvh-7rem)] max-w-md flex-col gap-3 pb-4">
+    <div className="mx-auto flex min-h-[calc(100dvh-7.5rem)] max-w-md flex-col gap-3 pb-4">
       <div className="flex items-center gap-3">
         <Image src="/images/logo/FP Logo.png" alt="Football Plus" width={48} height={34} className="h-[34px] w-auto" />
         <div>
@@ -130,47 +117,6 @@ export default async function CoachHomePage() {
             <BookOpen className="h-4 w-4" /> Study time
           </Link>
         )}
-        <Link
-          href="/coach/families"
-          className="flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-fp-ink-2 underline underline-offset-2"
-        >
-          <Users className="h-4 w-4" /> Families
-          {(waitingFamilies || 0) > 0 && (
-            <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-white no-underline">
-              {waitingFamilies}
-            </span>
-          )}
-        </Link>
-        <Link
-          href="/points"
-          className="flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-fp-ink-2 underline underline-offset-2"
-        >
-          <Star className="h-4 w-4" /> Points
-        </Link>
-        <Link
-          href="/schedule"
-          className="flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-fp-ink-2 underline underline-offset-2"
-        >
-          <CalendarDays className="h-4 w-4" /> Schedule
-        </Link>
-        <Link
-          href="/challenges"
-          className="flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-fp-ink-2 underline underline-offset-2"
-        >
-          <Target className="h-4 w-4" /> Challenges
-          {challengesWaiting > 0 && (
-            <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-white no-underline">{challengesWaiting} to see</span>
-          )}
-        </Link>
-        <Link
-          href="/reviews"
-          className="flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-fp-ink-2 underline underline-offset-2"
-        >
-          <NotebookPen className="h-4 w-4" /> Reviews
-          {reviewsDue > 0 && (
-            <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-white no-underline">{reviewsDue} due</span>
-          )}
-        </Link>
       </div>
     </div>
   )
