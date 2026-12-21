@@ -54,7 +54,11 @@ export function FollowUps({ items }: { items: FollowUp[] }) {
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-base font-bold text-fp-ink">{f.playerName}</span>
                   <span className="block text-[13px] text-fp-ink-2">
-                    {f.kind === 'low_wellbeing' ? (
+                    {f.kind === 'wemwbs' ? (
+                      <>
+                        Check in quietly after their wellbeing check · {f.teamName}
+                      </>
+                    ) : f.kind === 'low_wellbeing' ? (
                       <>
                         Feeling low ({f.score} of 5) · {f.teamName} · {shortDate(new Date(f.createdAt).toLocaleDateString('en-CA', { timeZone: 'Asia/Singapore' }))}
                       </>
