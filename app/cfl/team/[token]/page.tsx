@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client'
 import { untyped } from '@/lib/checkin/db'
 import { LeagueShell } from '@/components/league/LeagueShell'
 import { SquadEditor, emptyRow, squadPayload, type SquadRow } from '@/components/league/SquadEditor'
+import { TeamMatchDays } from '@/components/league/LinkGames'
 
 interface MyTeam {
   league_name: string
@@ -30,7 +31,8 @@ const STATUS = {
   withdrawn: 'Withdrawn',
 }
 
-/** A team manager's private page (033): change contacts and squad until registration closes. */
+/** A team manager's private page (033): change contacts and squad until registration closes.
+ *  From 048 it also shows the team's match days: team sheet, character score, Player of the Day. */
 export default function LeagueMyTeamPage({ params }: { params: { token: string } }) {
   const db = useMemo(() => untyped(createClient()), [])
   const [team, setTeam] = useState<MyTeam | null | 'missing'>(null)
@@ -101,6 +103,9 @@ export default function LeagueMyTeamPage({ params }: { params: { token: string }
 
   return (
     <LeagueShell>
+      <div className="mb-8">
+        <TeamMatchDays token={params.token} />
+      </div>
       <form onSubmit={save} className="space-y-5">
         <div>
           <p className="text-[13px] font-semibold text-fp-ink-2">
