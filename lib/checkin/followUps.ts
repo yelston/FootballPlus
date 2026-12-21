@@ -8,7 +8,7 @@ export interface FollowUp {
   missedCount: number
   lastDate: string | null
   /** 'low_wellbeing' (041): a 1 or 2 at check-in. */
-  kind: 'missed_sessions' | 'low_wellbeing'
+  kind: 'missed_sessions' | 'low_wellbeing' | 'wemwbs'
   score: number | null
   createdAt: string
 }
@@ -30,7 +30,7 @@ export async function getOpenFollowUps(db: ReturnType<typeof untyped>, teamNames
     team_id: string | null
     missed_count: number
     last_missed_session_id: string | null
-    kind?: 'missed_sessions' | 'low_wellbeing'
+    kind?: 'missed_sessions' | 'low_wellbeing' | 'wemwbs'
     wellbeing_score?: number | null
     created_at: string
   }[]

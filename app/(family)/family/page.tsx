@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { QrCode, Plus, Lock, ChevronRight, Star, Target, ClipboardList, CalendarDays, Trophy, BookHeart } from 'lucide-react'
+import { QrCode, Plus, Lock, ChevronRight, Star, Target, ClipboardList, CalendarDays, Trophy, BookHeart, HeartPulse } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { untyped } from '@/lib/checkin/db'
 import { fmt, type TeamGoal } from '@/lib/points'
@@ -12,6 +12,7 @@ import { getFamily, getParentMode, playerName } from '@/lib/family'
 import { StatusChip } from '@/components/fp'
 import { RemindersPrompt } from '@/components/push/RemindersPrompt'
 import { groupFamilyStories, type FamilyStoryRow } from '@/lib/stories'
+import type { FamilyWemwbs } from '@/lib/stay'
 
 export default async function FamilyHomePage() {
   const [{ players, links, isStaff }, parent] = await Promise.all([getFamily(), getParentMode()])
@@ -55,6 +56,9 @@ export default async function FamilyHomePage() {
   const { data: storyRows } = await db.rpc('family_stories')
   const stories = groupFamilyStories((storyRows || []) as FamilyStoryRow[])
   const nextStory = stories.find((s) => s.kids.some((k) => !k.done))
+  // STAY wellbeing check (047) due for any child. Missing function = none.
+  const { data: wemRows } = await db.rpc('family_wemwbs')
+  const wemwbs = (wemRows || []) as FamilyWemwbs[]
 
   return (
     <div className="space-y-6">
@@ -125,6 +129,26 @@ export default async function FamilyHomePage() {
                       <ChevronRight className="h-4 w-4 text-fp-ink-3" />
                     </span>
                   )}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {wemwbs.length > 0 && (
+        <section>
+          <h2 className="mb-2 px-1 text-xs font-semibold uppercase tracking-wide text-fp-ink-3">STAY wellbeing check</h2>
+          <ul className="divide-y divide-fp-line overflow-hidden rounded-card bg-card">
+            {wemwbs.map((w) => (
+              <li key={w.player_id}>
+                <Link href={`/family/wellbeing/${w.player_id}`} className="flex min-h-[64px] items-center gap-3 px-4 py-3">
+                  <HeartPulse className="h-5 w-5 shrink-0 text-primary" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[15px] font-semibold text-fp-ink">For {w.preferred_name || w.first_name}</span>
+                    <span className="block truncate text-sm text-fp-ink-2">{w.round_label || 'When you join'} · about 3 minutes</span>
+                  </span>
+                  <ChevronRight className="h-4 w-4 text-fp-ink-3" />
                 </Link>
               </li>
             ))}
