@@ -1,6 +1,4 @@
-import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { ChevronLeft } from 'lucide-react'
 import { getCurrentUser, getUserAssignedTeamIds } from '@/lib/auth'
 import { createClient } from '@/lib/supabase/server'
 import { untyped } from '@/lib/checkin/db'
@@ -55,9 +53,6 @@ export default async function CoachFamiliesPage() {
 
   return (
     <div className="mx-auto max-w-xl space-y-6 pb-24">
-      <Link href="/coach" className="inline-flex items-center gap-1 text-sm font-medium text-fp-ink-2 hover:text-fp-ink">
-        <ChevronLeft className="h-4 w-4" /> Today
-      </Link>
       <div>
         <h1 className="font-display text-4xl text-fp-ink">Families</h1>
         <p className="mt-1 text-[15px] text-fp-ink-2">

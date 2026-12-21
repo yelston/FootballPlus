@@ -175,7 +175,7 @@ export function PlayerDetailTabs({ viewModel, age, canViewSensitive, canEdit, st
           {viewModel.preferredName || viewModel.firstName} {viewModel.lastName}
         </h1>
       </div>
-      <div className="sticky top-14 z-20 bg-fp-page pb-2 lg:top-0">
+      <div className="sticky top-0 z-20 bg-fp-page pb-2">
         <div className="flex items-center gap-2 rounded-card bg-card px-3 py-2">
           {start}
           <div className="flex-1 min-w-0 overflow-x-auto">

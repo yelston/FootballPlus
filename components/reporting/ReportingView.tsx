@@ -44,7 +44,7 @@ export function ReportingView({ metrics, canEdit, computedActuals, programmeDiag
     <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full min-w-0 overflow-hidden">
       <div className="mb-3 flex items-end justify-between lg:mb-6">
         <div>
-          <h1 className="font-display text-4xl text-fp-ink md:text-[44px]">Reporting</h1>
+          <h1 className="font-display text-4xl text-fp-ink md:text-[44px]">Detailed reports</h1>
           <p className="mt-1 text-sm text-fp-ink-2">Quarterly impact summary across all programmes</p>
         </div>
         {canEdit && activeTab === 'program' && (
