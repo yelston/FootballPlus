@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { CalendarDays, Check, ChevronDown, ChevronRight, Copy, Loader2, Phone, Undo2, X } from 'lucide-react'
+import { CalendarDays, Check, ChevronDown, ChevronRight, Copy, Loader2, Phone, Trophy, Undo2, X } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { untyped } from '@/lib/checkin/db'
 import { useToast } from '@/components/ui/toast'
@@ -85,6 +85,15 @@ export function LeagueAdmin({ league, teams, signupUrl }: { league: LeagueRow; t
         <span className="flex-1">
           <span className="block text-base font-bold">Classification round</span>
           <span className="block text-[13px] text-white/70">Pools, fixtures, scores and final positions</span>
+        </span>
+        <ChevronRight className="h-5 w-5 shrink-0" />
+      </Link>
+
+      <Link href="/league/parts" className="flex min-h-[64px] items-center gap-3 rounded-card bg-primary px-5 py-3 text-white">
+        <Trophy className="h-5 w-5 shrink-0" />
+        <span className="flex-1">
+          <span className="block text-base font-bold">Part I and Part II</span>
+          <span className="block text-[13px] text-white/80">Fixtures, referees, match day, league page and report</span>
         </span>
         <ChevronRight className="h-5 w-5 shrink-0" />
       </Link>

@@ -87,7 +87,7 @@ const groups: NavGroup[] = [
     label: 'League',
     icon: Trophy,
     items: [
-      { name: 'Match day', href: '/league/day', icon: Trophy, roles: ADMIN },
+      { name: 'Match day', href: '/league/matchday', icon: Trophy, roles: ADMIN },
       { name: 'League teams', href: '/league', icon: ClipboardList, roles: ADMIN },
     ],
   },
