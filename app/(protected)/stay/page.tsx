@@ -1,4 +1,6 @@
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
+import { Award, BarChart3, ChevronRight, Users } from 'lucide-react'
 import { getCurrentUser } from '@/lib/auth'
 import { createClient } from '@/lib/supabase/server'
 import { untyped } from '@/lib/checkin/db'
@@ -55,6 +57,22 @@ export default async function StayPage() {
           {lead ? '' : ' WEMWBS names and scores are only shown to the programme lead.'}
         </p>
       </div>
+      <nav className="grid gap-2 sm:grid-cols-3">
+        {[
+          { href: '/stay/windows', icon: Award, title: 'Windows and awards', sub: 'Dates, award lists, captain votes' },
+          { href: '/stay/teams', icon: Users, title: 'Team points', sub: 'Bonuses, huddles, shout-outs' },
+          { href: '/stay/impact', icon: BarChart3, title: 'Impact', sub: 'Dashboard and export' },
+        ].map((l) => (
+          <Link key={l.href} href={l.href} className="flex min-h-[64px] items-center gap-3 rounded-card bg-card px-4 py-3">
+            <l.icon className="h-5 w-5 shrink-0 text-primary" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-[15px] font-bold text-fp-ink">{l.title}</span>
+              <span className="block truncate text-[12px] text-fp-ink-2">{l.sub}</span>
+            </span>
+            <ChevronRight className="h-4 w-4 text-fp-ink-3" />
+          </Link>
+        ))}
+      </nav>
       {s && <StaySummaryTiles s={s} />}
       <StayPlayers players={(players || []) as StayPlayer[]} isLead={lead === true} today={todayInSingapore()} />
       {isAdmin && settings && <StaySetup teams={teams} staff={staff} settings={settings} />}

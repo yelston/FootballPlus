@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { QrCode, Plus, Lock, ChevronRight, Star, Target, ClipboardList, CalendarDays, Trophy, BookHeart, HeartPulse } from 'lucide-react'
+import { QrCode, Plus, Lock, ChevronRight, Star, Target, ClipboardList, CalendarDays, Trophy, BookHeart, HeartPulse, Sprout } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { untyped } from '@/lib/checkin/db'
 import { fmt, type TeamGoal } from '@/lib/points'
@@ -12,7 +12,7 @@ import { getFamily, getParentMode, playerName } from '@/lib/family'
 import { StatusChip } from '@/components/fp'
 import { RemindersPrompt } from '@/components/push/RemindersPrompt'
 import { groupFamilyStories, type FamilyStoryRow } from '@/lib/stories'
-import type { FamilyWemwbs } from '@/lib/stay'
+import type { FamilyWemwbs, StayBallot, StayProgress } from '@/lib/stay'
 
 export default async function FamilyHomePage() {
   const [{ players, links, isStaff }, parent] = await Promise.all([getFamily(), getParentMode()])
@@ -59,6 +59,10 @@ export default async function FamilyHomePage() {
   // STAY wellbeing check (047) due for any child. Missing function = none.
   const { data: wemRows } = await db.rpc('family_wemwbs')
   const wemwbs = (wemRows || []) as FamilyWemwbs[]
+  // My STAY (049): progress in the current window, and captain ballots. Missing function = none.
+  const [{ data: stayRows }, { data: ballotRows }] = await Promise.all([db.rpc('family_stay_progress'), db.rpc('family_stay_ballots')])
+  const stay = (stayRows || []) as StayProgress[]
+  const ballots = (ballotRows || []) as StayBallot[]
 
   return (
     <div className="space-y-6">
@@ -132,6 +136,34 @@ export default async function FamilyHomePage() {
                 </Link>
               </li>
             ))}
+          </ul>
+        </section>
+      )}
+
+      {stay.length > 0 && (
+        <section>
+          <h2 className="mb-2 px-1 text-xs font-semibold uppercase tracking-wide text-fp-ink-3">My STAY</h2>
+          <ul className="divide-y divide-fp-line overflow-hidden rounded-card bg-card">
+            {stay.map((s) => {
+              const vote = ballots.some((b) => b.voter_id === s.player_id && Object.keys(b.votes).length < 2)
+              return (
+                <li key={s.player_id}>
+                  <Link href={`/family/stay/${s.player_id}`} className="flex min-h-[64px] items-center gap-3 px-4 py-3">
+                    <Sprout className="h-5 w-5 shrink-0 text-primary" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[15px] font-semibold text-fp-ink">
+                        {s.first_name} · {s.window_label}
+                      </span>
+                      <span className="block truncate text-sm text-fp-ink-2">
+                        {vote ? 'Captain vote open · ' : ''}
+                        {s.attended} of {s.sessions} sessions, {s.award_level}% needed
+                      </span>
+                    </span>
+                    <ChevronRight className="h-4 w-4 text-fp-ink-3" />
+                  </Link>
+                </li>
+              )
+            })}
           </ul>
         </section>
       )}
